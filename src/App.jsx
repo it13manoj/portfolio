@@ -263,7 +263,6 @@ export default function App() {
 
   const handleSelectTemplate = (templateId) => {
     if (route.view === 'user_portfolio' && routeUserRecord) {
-      // Allow visitor/owner previewing #/u/<slug> to preview/save if logged in, or keep local view
       if (sessionUser?.role === 'user' && sessionUser.userId === routeUserRecord.id) {
         const currentView = getWorkspacePortfolioView(db, routeUserRecord.id);
         handleUpdateWorkspaceDb({
@@ -284,9 +283,9 @@ export default function App() {
         ...prev,
         pdfSettings: { ...(prev.pdfSettings || {}), templateId }
       };
-      return saveDatabaseLocal(next, true);
+      // Keep public template browsing non-dirty so deployed JSON updates still auto-sync
+      return saveDatabaseLocal(next, false);
     });
-    setIsDirty(true);
     const tpl = getTemplateById(templateId);
     showToast(`Resume template switched to "${tpl.name}"!`, 'info');
   };
@@ -309,9 +308,8 @@ export default function App() {
         ...prev,
         pdfSettings: { ...(prev.pdfSettings || {}), ...patch }
       };
-      return saveDatabaseLocal(next, true);
+      return saveDatabaseLocal(next, false);
     });
-    setIsDirty(true);
     if (patch.templateId) {
       setActiveTemplateId(patch.templateId);
       localStorage.setItem(TEMPLATE_STORAGE_KEY, patch.templateId);

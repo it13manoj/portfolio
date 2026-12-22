@@ -1,7 +1,8 @@
 import defaultDb from '../data/defaultDb.json';
 
-const STORAGE_KEY = 'mk_portfolio_json_db_v2';
-const DIRTY_KEY = 'mk_portfolio_json_dirty_v2';
+const STORAGE_KEY = 'mk_portfolio_json_db_v3';
+const DIRTY_KEY = 'mk_portfolio_json_dirty_v3';
+const LEGACY_STORAGE_KEY = 'mk_portfolio_json_db_v2';
 const STATIC_JSON_URL = './data/portfolio-db.json';
 
 let linkedFileHandle = null;
@@ -68,6 +69,23 @@ export async function loadDatabase() {
   }
 
   const staticDb = await fetchStaticJsonDb();
+
+  // Migrate any multi-user accounts created in legacy v2 storage while taking fresh static primary data
+  const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+  if (legacyRaw) {
+    try {
+      const legacyDb = JSON.parse(legacyRaw);
+      if (Array.isArray(legacyDb.users) && legacyDb.users.length > 0) {
+        staticDb.users = legacyDb.users;
+        staticDb.userPortfolios = legacyDb.userPortfolios || {};
+      }
+    } catch {
+      // ignore malformed legacy cache
+    }
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+    localStorage.removeItem('mk_portfolio_json_dirty_v2');
+  }
+
   localStorage.setItem(STORAGE_KEY, JSON.stringify(staticDb));
   localStorage.setItem(DIRTY_KEY, 'false');
   return { db: staticDb, source: 'static-json', isDirty: false };
