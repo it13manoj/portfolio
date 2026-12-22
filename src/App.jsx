@@ -174,6 +174,14 @@ export default function App() {
   const handleSelectTemplate = (templateId) => {
     setActiveTemplateId(templateId);
     localStorage.setItem(TEMPLATE_STORAGE_KEY, templateId);
+    setDb((prev) => {
+      const next = {
+        ...prev,
+        pdfSettings: { ...(prev.pdfSettings || {}), templateId }
+      };
+      return saveDatabaseLocal(next, true);
+    });
+    setIsDirty(true);
     const tpl = getTemplateById(templateId);
     showToast(`Resume template switched to "${tpl.name}"!`, 'info');
   };
@@ -365,6 +373,8 @@ export default function App() {
               <Hero
                 profile={db.profile}
                 terminal={db.terminal}
+                selectedTemplateId={activeTemplateId}
+                onSelectTemplate={handleSelectTemplate}
                 onCopy={handleCopy}
                 onOpenPdf={handleOpenPdf}
                 onDownloadPdf={handleDownloadPdf}

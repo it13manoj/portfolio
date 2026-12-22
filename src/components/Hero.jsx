@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { getTiltHandlers } from '../utils/tilt';
+import { RESUME_TEMPLATES } from '../utils/resumeTemplates';
 
 function escapeHtml(str) {
   return String(str)
@@ -8,35 +9,69 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
+/**
+ * Single-pass syntax highlighter so replacement <span> attributes
+ * are never matched or corrupted by subsequent regex rules.
+ */
 function highlightSnippet(rawCode, lang) {
-  let html = escapeHtml(rawCode || '');
+  const code = String(rawCode || '');
+
   if (lang === 'java') {
-    html = html
-      .replace(/(\/\/[^\n]*)/g, '<span class="c-comment">$1</span>')
-      .replace(/"([^"]*)"/g, '<span class="c-str">"$1"</span>')
-      .replace(
-        /\b(public|class|implements|return|new|true|false|boolean|double|void|private|static|final)\b/g,
-        '<span class="c-kw">$1</span>'
-      )
-      .replace(/\b(ManojSharma|CloudArchitect|SystemArchitecture|Microservices|Enterprise|OAuth2|String)\b/g, '<span class="c-type">$1</span>')
-      .replace(/\b(\d+\.\d+|\d+)\b/g, '<span class="c-num">$1</span>');
-  } else if (lang === 'yml') {
-    html = html
-      .replace(/"([^"]*)"/g, '<span class="c-str">"$1"</span>')
-      .replace(/^(\s*[a-zA-Z0-9_-]+:)/gm, '<span class="c-prop">$1</span>')
-      .replace(/\b(\d+)\b/g, '<span class="c-num">$1</span>');
-  } else {
-    html = html
-      .replace(/"([^"]+)"(\s*:)/g, '<span class="c-prop">"$1"</span>$2')
-      .replace(/:\s*"([^"]*)"/g, ': <span class="c-str">"$1"</span>')
-      .replace(/:\s*(\d+\.\d+|\d+)/g, ': <span class="c-num">$1</span>');
+    const tokenRe =
+      /(\/\/[^\n]*|"(?:\\.|[^"\\])*"|\b(?:public|class|implements|return|new|true|false|boolean|double|void|private|static|final)\b|\b(?:ManojSharma|CloudArchitect|SystemArchitecture|Microservices|Enterprise|OAuth2|String)\b|\b\d+(?:\.\d+)?\b)/g;
+    return code.replace(tokenRe, (m) => {
+      const esc = escapeHtml(m);
+      if (m.startsWith('//')) return `<span class="c-comment">${esc}</span>`;
+      if (m.startsWith('"')) return `<span class="c-str">${esc}</span>`;
+      if (/^(public|class|implements|return|new|true|false|boolean|double|void|private|static|final)$/.test(m)) {
+        return `<span class="c-kw">${esc}</span>`;
+      }
+      if (/^\d/.test(m)) return `<span class="c-num">${esc}</span>`;
+      return `<span class="c-type">${esc}</span>`;
+    });
   }
-  return html;
+
+  if (lang === 'yml') {
+    return code
+      .split('\n')
+      .map((line) => {
+        const keyMatch = line.match(/^(\s*-?\s*)([a-zA-Z0-9_-]+)(:)(.*)$/);
+        if (!keyMatch) {
+          return escapeHtml(line).replace(/"([^"]*)"/g, '<span class="c-str">"$1"</span>');
+        }
+        const [, indent, key, colon, rest] = keyMatch;
+        const restHighlighted = rest.replace(
+          /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+\b)/g,
+          (m) => {
+            const esc = escapeHtml(m);
+            if (m.startsWith('"') || m.startsWith("'")) return `<span class="c-str">${esc}</span>`;
+            return `<span class="c-num">${esc}</span>`;
+          }
+        );
+        return `${escapeHtml(indent)}<span class="c-prop">${escapeHtml(key)}${colon}</span>${restHighlighted}`;
+      })
+      .join('\n');
+  }
+
+  // JSON single-pass tokenizer
+  const jsonRe = /("(?:\\.|[^"\\])*"\s*:|"(?:\\.|[^"\\])*"|\b\d+(?:\.\d+)?\b|\b(?:true|false|null)\b)/g;
+  return code.replace(jsonRe, (m) => {
+    if (m.endsWith(':')) {
+      const keyPart = m.slice(0, -1).trimEnd();
+      return `<span class="c-prop">${escapeHtml(keyPart)}</span>:`;
+    }
+    const esc = escapeHtml(m);
+    if (m.startsWith('"')) return `<span class="c-str">${esc}</span>`;
+    if (/^(true|false|null)$/.test(m)) return `<span class="c-kw">${esc}</span>`;
+    return `<span class="c-num">${esc}</span>`;
+  });
 }
 
 export default function Hero({
   profile,
   terminal,
+  selectedTemplateId,
+  onSelectTemplate,
   onCopy,
   onOpenPdf,
   onDownloadPdf,
@@ -147,6 +182,24 @@ export default function Hero({
             <button type="button" className="btn-resume secondary btn-hero" onClick={onScrollToProjects}>
               <i className="fas fa-diagram-project" /> Explore Projects
             </button>
+          </div>
+
+          <div className="hero-template-bar">
+            <span className="hero-template-lbl">
+              <i className="fas fa-palette" /> PDF Template:
+            </span>
+            <select
+              className="tpl-select-inline"
+              value={selectedTemplateId}
+              onChange={(e) => onSelectTemplate(e.target.value)}
+              aria-label="Choose Resume PDF Template"
+            >
+              {RESUME_TEMPLATES.map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  {tpl.name} ({tpl.badge})
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 

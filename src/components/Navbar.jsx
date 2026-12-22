@@ -76,7 +76,7 @@ export default function Navbar({
         ))}
         <button
           type="button"
-          className="nav-link"
+          className="nav-link mobile-only-nav-link"
           onClick={() => {
             setMobileOpen(false);
             onOpenAdmin();

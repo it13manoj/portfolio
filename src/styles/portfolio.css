@@ -406,11 +406,18 @@ body {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.35fr 1.05fr;
-  gap: 42px;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1.05fr);
+  gap: 38px;
   align-items: center;
   position: relative;
   z-index: 2;
+}
+.hero-grid > *,
+.about-grid > *,
+.arch-inspector-body > *,
+.projects-grid > *,
+.skills-grid > * {
+  min-width: 0;
 }
 
 .eyebrow {
@@ -428,10 +435,13 @@ body {
   border-radius: 100px;
   margin-bottom: 20px;
   box-shadow: var(--shadow-sm);
+  max-width: 100%;
+  width: fit-content;
 }
 .eyebrow .dot {
   width: 8px;
   height: 8px;
+  flex-shrink: 0;
   background: var(--success);
   border-radius: 50%;
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
@@ -527,6 +537,9 @@ body {
   font-family: 'JetBrains Mono', monospace;
   position: relative;
   transition: transform .25s ease, box-shadow .25s ease;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 .dev-terminal-card:hover {
   transform: translateY(-3px);
