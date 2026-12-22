@@ -848,7 +848,7 @@
   display: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1120px) {
   .mobile-only-nav-link {
     display: block;
   }
