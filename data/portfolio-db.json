@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "publishedAt": "2026-12-22T08:40:00.000Z",
-  "updatedAt": "2026-12-22T08:40:00.000Z",
+  "publishedAt": "2026-12-22T08:45:00.000Z",
+  "updatedAt": "2026-12-22T08:45:00.000Z",
   "auth": {
     "username": "admin",
     "displayName": "Manoj Kumar Sharma",
@@ -298,7 +298,7 @@
       "pdfHeader": "Tech Global Solution — Software Engineer",
       "pdfDuration": "Jan 2017 – May 2018 (1.5 Years)",
       "pdfRole": "Software Engineer",
-      "pdfClient": "Noida, India · Healthcare ERP & Enterprise Logic",
+      "pdfClient": "Jabalpur, India · Healthcare ERP & Enterprise Logic",
       "bullets": []
     }
   ],
