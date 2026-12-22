@@ -668,3 +668,178 @@
     display: none;
   }
 }
+
+/* ==========================================================================
+   RESUME TEMPLATE PICKER (10 TEMPLATES)
+   ========================================================================== */
+.tpl-picker-wrap {
+  margin: 24px 0 26px;
+  text-align: left;
+}
+
+.tpl-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.tpl-picker-head h4 {
+  font-size: .95rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tpl-picker-head h4 i {
+  color: var(--accent);
+}
+
+.tpl-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tpl-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  cursor: pointer;
+  transition: all .2s ease;
+  text-align: left;
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.tpl-card:hover {
+  border-color: var(--accent-border);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.tpl-card.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.tpl-mini-thumb {
+  height: 44px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+}
+
+.tpl-mini-bar {
+  height: 14px;
+  width: 100%;
+}
+
+.tpl-mini-body {
+  flex: 1;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tpl-mini-line {
+  height: 3px;
+  border-radius: 2px;
+  width: 82%;
+  opacity: 0.7;
+}
+
+.tpl-mini-line.short {
+  width: 55%;
+  opacity: 0.45;
+}
+
+.tpl-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.tpl-card-name {
+  font-size: .78rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.tpl-card-badge {
+  font-size: .62rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 100px;
+  background: var(--surface-alt);
+  color: var(--accent);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.tpl-card-desc {
+  font-size: .68rem;
+  color: var(--text-soft);
+  line-height: 1.35;
+}
+
+.tpl-select-inline {
+  padding: 7px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.tpl-select-inline:focus {
+  border-color: var(--accent);
+}
+
+@media (max-width: 1024px) {
+  .tpl-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .tpl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 380px) {
+  .tpl-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.resume-doc-sidebar-grid {
+  display: grid;
+  grid-template-columns: minmax(210px, 32%) 1fr;
+}
+
+@media (max-width: 640px) {
+  .resume-doc-sidebar-grid {
+    grid-template-columns: 1fr;
+  }
+}

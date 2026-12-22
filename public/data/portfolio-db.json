@@ -505,6 +505,7 @@
     }
   ],
   "pdfSettings": {
+    "templateId": "executive-navy",
     "bannerRole": "SENIOR SOFTWARE ENGINEER & CLOUD ARCHITECT",
     "footerText": "Manoj Kumar Sharma · Senior Software Engineer & Cloud Architect · Official CV",
     "includeAvatar": true

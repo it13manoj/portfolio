@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { generateSalt, hashPassword, verifyPassword } from '../../../utils/crypto';
+import ResumeTemplatePicker from '../../ResumeTemplatePicker';
 
 export default function EducationPdfSecurityEditor({
   db,
@@ -283,7 +284,19 @@ export default function EducationPdfSecurityEditor({
       ))}
 
       <div className="admin-card">
-        <div className="admin-card-title">PDF Resume &amp; Default UI Settings</div>
+        <div className="admin-card-title">PDF Resume Template &amp; Default UI Settings</div>
+        <ResumeTemplatePicker
+          compact
+          selectedTemplateId={pdfSettings.templateId || 'executive-navy'}
+          onSelectTemplate={(tplId) => {
+            onUpdateDb({
+              ...db,
+              pdfSettings: { ...pdfSettings, templateId: tplId }
+            });
+            localStorage.setItem('portfolio_pdf_template', tplId);
+            onToast('Default PDF Resume template updated!', 'success');
+          }}
+        />
         <div className="admin-form-grid">
           <div className="admin-field full">
             <label>PDF Banner Subtitle</label>

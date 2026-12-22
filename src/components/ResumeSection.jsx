@@ -1,9 +1,12 @@
 import React from 'react';
+import ResumeTemplatePicker from './ResumeTemplatePicker';
 
 export default function ResumeSection({
   profile,
   projectsCount,
   education,
+  selectedTemplateId,
+  onSelectTemplate,
   onOpenPdf,
   onDownloadPdf,
   onDownloadCustomName,
@@ -20,7 +23,7 @@ export default function ResumeSection({
           </span>{' '}
           Resume Center
         </h2>
-        <span className="count">A4 Formatted · 100% Complete</span>
+        <span className="count">A4 Formatted · 10 PDF Templates</span>
       </div>
 
       <div className="resume-preview">
@@ -31,8 +34,13 @@ export default function ResumeSection({
         <p>
           Complete professional curriculum vitae detailing {profile.experienceYears} years of IT engineering,
           all companies, all {projectsCount} projects with complete bullet points, core technical skills,
-          and academic degrees. Download the official PDF or open it instantly in your browser.
+          and academic degrees. Choose any of the 10 resume templates below and open or download immediately.
         </p>
+
+        <ResumeTemplatePicker
+          selectedTemplateId={selectedTemplateId}
+          onSelectTemplate={onSelectTemplate}
+        />
 
         <div className="resume-actions">
           <button type="button" className="btn-resume btn-hero" onClick={onOpenPdf}>

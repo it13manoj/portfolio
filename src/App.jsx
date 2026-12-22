@@ -26,12 +26,17 @@ import {
   saveDatabaseLocal
 } from './services/dbService';
 import { downloadResumePdf, openResumePdfInNewTab } from './utils/pdfGenerator';
+import { getTemplateById } from './utils/resumeTemplates';
 
 const AUTH_SESSION_KEY = 'mk_admin_session_active_v2';
+const TEMPLATE_STORAGE_KEY = 'portfolio_pdf_template';
 
 export default function App() {
   const [db, setDb] = useState(() => cloneDefaultDb());
   const [isDirty, setIsDirty] = useState(false);
+  const [activeTemplateId, setActiveTemplateId] = useState(
+    () => localStorage.getItem(TEMPLATE_STORAGE_KEY) || 'executive-navy'
+  );
   const [viewMode, setViewMode] = useState(() =>
     window.location.hash.toLowerCase().includes('admin') ? 'admin' : 'portfolio'
   );
@@ -71,6 +76,9 @@ export default function App() {
       setIsDirty(dirtyFlag);
       if (!localStorage.getItem('portfolio_accent') && loadedDb?.uiSettings?.defaultAccent) {
         setAccentState(loadedDb.uiSettings.defaultAccent);
+      }
+      if (!localStorage.getItem(TEMPLATE_STORAGE_KEY) && loadedDb?.pdfSettings?.templateId) {
+        setActiveTemplateId(loadedDb.pdfSettings.templateId);
       }
     });
     return () => {
@@ -163,11 +171,18 @@ export default function App() {
     }
   };
 
+  const handleSelectTemplate = (templateId) => {
+    setActiveTemplateId(templateId);
+    localStorage.setItem(TEMPLATE_STORAGE_KEY, templateId);
+    const tpl = getTemplateById(templateId);
+    showToast(`Resume template switched to "${tpl.name}"!`, 'info');
+  };
+
   // PDF Actions (dynamically generated from live JSON DB)
   const handleOpenPdf = () => {
     setResumeModalOpen(true);
     try {
-      const ok = openResumePdfInNewTab(db);
+      const ok = openResumePdfInNewTab(db, activeTemplateId);
       if (ok) showToast('PDF opened in new browser tab!', 'success');
     } catch {
       // Modal remains open as fallback
@@ -176,7 +191,7 @@ export default function App() {
 
   const handleOpenPdfNewTabOnly = () => {
     try {
-      const ok = openResumePdfInNewTab(db);
+      const ok = openResumePdfInNewTab(db, activeTemplateId);
       if (ok) showToast('PDF opened in new browser tab!', 'success');
     } catch {
       showToast('Popup blocked. Use Download PDF instead.', 'info');
@@ -184,10 +199,11 @@ export default function App() {
   };
 
   const handleDownloadPdf = () => {
-    showToast('Generating executive PDF resume...', 'info');
+    const tpl = getTemplateById(activeTemplateId);
+    showToast(`Generating "${tpl.name}" PDF resume...`, 'info');
     setTimeout(() => {
       try {
-        const filename = downloadResumePdf(db);
+        const filename = downloadResumePdf(db, null, activeTemplateId);
         if (filename) showToast(`Downloaded: ${filename}`, 'success');
         else window.print();
       } catch {
@@ -201,7 +217,7 @@ export default function App() {
     const customName = window.prompt('Enter filename for the PDF (without .pdf extension):', base);
     if (!customName || !customName.trim()) return;
     try {
-      const filename = downloadResumePdf(db, customName);
+      const filename = downloadResumePdf(db, customName, activeTemplateId);
       if (filename) showToast(`Downloaded: ${filename}`, 'success');
     } catch {
       window.print();
@@ -241,6 +257,9 @@ export default function App() {
     const saved = saveDatabaseLocal(nextDb, true);
     setDb(saved);
     setIsDirty(true);
+    if (saved?.pdfSettings?.templateId && saved.pdfSettings.templateId !== activeTemplateId) {
+      setActiveTemplateId(saved.pdfSettings.templateId);
+    }
   };
 
   const handleExportJson = () => {
@@ -369,6 +388,8 @@ export default function App() {
                   profile={db.profile}
                   projectsCount={(db.projects || []).length}
                   education={db.education}
+                  selectedTemplateId={activeTemplateId}
+                  onSelectTemplate={handleSelectTemplate}
                   onOpenPdf={handleOpenPdf}
                   onDownloadPdf={handleDownloadPdf}
                   onDownloadCustomName={handleDownloadCustomName}
@@ -387,6 +408,8 @@ export default function App() {
           <ResumeModal
             isOpen={resumeModalOpen}
             db={db}
+            selectedTemplateId={activeTemplateId}
+            onSelectTemplate={handleSelectTemplate}
             onClose={() => setResumeModalOpen(false)}
             onDownloadPdf={handleDownloadPdf}
             onDownloadCustomName={handleDownloadCustomName}
