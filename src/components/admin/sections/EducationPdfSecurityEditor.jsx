@@ -288,6 +288,7 @@ export default function EducationPdfSecurityEditor({
         <ResumeTemplatePicker
           compact
           selectedTemplateId={pdfSettings.templateId || 'executive-navy'}
+          pdfSettings={pdfSettings}
           onSelectTemplate={(tplId) => {
             onUpdateDb({
               ...db,
@@ -295,6 +296,13 @@ export default function EducationPdfSecurityEditor({
             });
             localStorage.setItem('portfolio_pdf_template', tplId);
             onToast('Default PDF Resume template updated!', 'success');
+          }}
+          onUpdatePdfSettings={(patch) => {
+            onUpdateDb({
+              ...db,
+              pdfSettings: { ...pdfSettings, ...patch }
+            });
+            onToast('Updated PDF customization settings!', 'info');
           }}
         />
         <div className="admin-form-grid">

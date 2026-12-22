@@ -186,11 +186,27 @@ export default function App() {
     showToast(`Resume template switched to "${tpl.name}"!`, 'info');
   };
 
+  const handleUpdatePdfSettings = (patch) => {
+    setDb((prev) => {
+      const next = {
+        ...prev,
+        pdfSettings: { ...(prev.pdfSettings || {}), ...patch }
+      };
+      return saveDatabaseLocal(next, true);
+    });
+    setIsDirty(true);
+    if (patch.templateId) {
+      setActiveTemplateId(patch.templateId);
+      localStorage.setItem(TEMPLATE_STORAGE_KEY, patch.templateId);
+    }
+    showToast('Updated resume layout preferences!', 'info');
+  };
+
   // PDF Actions (dynamically generated from live JSON DB)
   const handleOpenPdf = () => {
     setResumeModalOpen(true);
     try {
-      const ok = openResumePdfInNewTab(db, activeTemplateId);
+      const ok = openResumePdfInNewTab(db, { ...(db?.pdfSettings || {}), templateId: activeTemplateId });
       if (ok) showToast('PDF opened in new browser tab!', 'success');
     } catch {
       // Modal remains open as fallback
@@ -199,7 +215,7 @@ export default function App() {
 
   const handleOpenPdfNewTabOnly = () => {
     try {
-      const ok = openResumePdfInNewTab(db, activeTemplateId);
+      const ok = openResumePdfInNewTab(db, { ...(db?.pdfSettings || {}), templateId: activeTemplateId });
       if (ok) showToast('PDF opened in new browser tab!', 'success');
     } catch {
       showToast('Popup blocked. Use Download PDF instead.', 'info');
@@ -208,10 +224,10 @@ export default function App() {
 
   const handleDownloadPdf = () => {
     const tpl = getTemplateById(activeTemplateId);
-    showToast(`Generating "${tpl.name}" PDF resume...`, 'info');
+    showToast(`Generating "${tpl.name}" ATS-100% PDF resume...`, 'info');
     setTimeout(() => {
       try {
-        const filename = downloadResumePdf(db, null, activeTemplateId);
+        const filename = downloadResumePdf(db, null, { ...(db?.pdfSettings || {}), templateId: activeTemplateId });
         if (filename) showToast(`Downloaded: ${filename}`, 'success');
         else window.print();
       } catch {
@@ -225,7 +241,7 @@ export default function App() {
     const customName = window.prompt('Enter filename for the PDF (without .pdf extension):', base);
     if (!customName || !customName.trim()) return;
     try {
-      const filename = downloadResumePdf(db, customName, activeTemplateId);
+      const filename = downloadResumePdf(db, customName, { ...(db?.pdfSettings || {}), templateId: activeTemplateId });
       if (filename) showToast(`Downloaded: ${filename}`, 'success');
     } catch {
       window.print();
@@ -399,7 +415,9 @@ export default function App() {
                   projectsCount={(db.projects || []).length}
                   education={db.education}
                   selectedTemplateId={activeTemplateId}
+                  pdfSettings={db.pdfSettings}
                   onSelectTemplate={handleSelectTemplate}
+                  onUpdatePdfSettings={handleUpdatePdfSettings}
                   onOpenPdf={handleOpenPdf}
                   onDownloadPdf={handleDownloadPdf}
                   onDownloadCustomName={handleDownloadCustomName}

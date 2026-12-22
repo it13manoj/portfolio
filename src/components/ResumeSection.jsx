@@ -1,12 +1,15 @@
 import React from 'react';
 import ResumeTemplatePicker from './ResumeTemplatePicker';
+import { RESUME_TEMPLATES } from '../utils/resumeTemplates';
 
 export default function ResumeSection({
   profile,
   projectsCount,
   education,
   selectedTemplateId,
+  pdfSettings,
   onSelectTemplate,
+  onUpdatePdfSettings,
   onOpenPdf,
   onDownloadPdf,
   onDownloadCustomName,
@@ -23,7 +26,7 @@ export default function ResumeSection({
           </span>{' '}
           Resume Center
         </h2>
-        <span className="count">A4 Formatted · 10 PDF Templates</span>
+        <span className="count">{RESUME_TEMPLATES.length} ATS-100% Templates</span>
       </div>
 
       <div className="resume-preview">
@@ -32,14 +35,16 @@ export default function ResumeSection({
         </div>
         <h3>{profile.fullName} — Official Curriculum Vitae</h3>
         <p>
-          Complete professional curriculum vitae detailing {profile.experienceYears} years of IT engineering,
-          all companies, all {projectsCount} projects with complete bullet points, core technical skills,
-          and academic degrees. Choose any of the 10 resume templates below and open or download immediately.
+          Complete ATS-verified curriculum vitae detailing {profile.experienceYears} years of IT engineering,
+          all companies, all {projectsCount} projects, core technical skills, and academic degrees. Choose any
+          of the {RESUME_TEMPLATES.length} templates or customize colors, fonts, density, and section order below.
         </p>
 
         <ResumeTemplatePicker
           selectedTemplateId={selectedTemplateId}
+          pdfSettings={pdfSettings}
           onSelectTemplate={onSelectTemplate}
+          onUpdatePdfSettings={onUpdatePdfSettings}
         />
 
         <div className="resume-actions">
@@ -64,7 +69,7 @@ export default function ResumeSection({
 
         <div className="resume-meta">
           <span>
-            <i className="fas fa-file-lines" /> Formatted A4 Document
+            <i className="fas fa-circle-check" /> 100% ATS Parseable
           </span>
           <span>
             <i className="fas fa-briefcase" /> {profile.experienceYears} Years Experience

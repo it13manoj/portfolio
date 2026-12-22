@@ -10,7 +10,7 @@ import { getStorageUsageInfo } from '../../services/dbService';
 
 const ADMIN_TABS = [
   { id: 'overview', label: 'Overview', icon: 'fas fa-gauge-high' },
-  { id: 'templates', label: 'Resume Templates (10)', icon: 'fas fa-palette' },
+  { id: 'templates', label: 'Resume Templates (20)', icon: 'fas fa-palette' },
   { id: 'profile', label: 'Profile, Hero & Photo', icon: 'fas fa-id-card' },
   { id: 'about_skills', label: 'About & Skills', icon: 'fas fa-layer-group' },
   { id: 'terminal_arch', label: 'Terminal & Architecture', icon: 'fas fa-network-wired' },
@@ -158,7 +158,7 @@ export default function AdminPanel({
                       <i className="fas fa-database" /> JSON Import / Export
                     </button>
                     <button type="button" className="admin-btn" onClick={() => setActiveTab('templates')}>
-                      <i className="fas fa-palette" /> Choose Resume Template (10)
+                      <i className="fas fa-palette" /> Choose Resume Template (20 ATS)
                     </button>
                     <button type="button" className="admin-btn" onClick={onDownloadPdf}>
                       <i className="fas fa-file-pdf" /> Download Live PDF Resume
@@ -172,7 +172,7 @@ export default function AdminPanel({
               <div>
                 <div className="admin-panel-head">
                   <h3>
-                    <i className="fas fa-palette" /> Resume PDF Templates (10 Styles)
+                    <i className="fas fa-palette" /> Resume PDF Templates (20 ATS-100% Styles)
                   </h3>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <button type="button" className="admin-btn" onClick={onOpenPdf}>
@@ -188,6 +188,7 @@ export default function AdminPanel({
                   <ResumeTemplatePicker
                     compact
                     selectedTemplateId={db?.pdfSettings?.templateId || 'executive-navy'}
+                    pdfSettings={db?.pdfSettings || {}}
                     onSelectTemplate={(tplId) => {
                       onUpdateDb({
                         ...db,
@@ -195,6 +196,13 @@ export default function AdminPanel({
                       });
                       localStorage.setItem('portfolio_pdf_template', tplId);
                       onToast('Active PDF Resume template updated & saved to JSON DB!', 'success');
+                    }}
+                    onUpdatePdfSettings={(patch) => {
+                      onUpdateDb({
+                        ...db,
+                        pdfSettings: { ...(db.pdfSettings || {}), ...patch }
+                      });
+                      onToast('Updated PDF customization settings in JSON DB!', 'info');
                     }}
                   />
                 </div>
