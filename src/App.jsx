@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import AmbientBackground from './components/AmbientBackground';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
@@ -21,27 +21,47 @@ import {
   importDatabaseJsonFile,
   linkAndSaveJsonFile,
   loadDatabase,
+  mergeWithDefaults,
   openAndLinkJsonFile,
   resetDatabaseToStatic,
   saveDatabaseLocal
 } from './services/dbService';
 import { downloadResumePdf, openResumePdfInNewTab } from './utils/pdfGenerator';
 import { getTemplateById } from './utils/resumeTemplates';
+import {
+  getWorkspacePortfolioView,
+  resolveUserBySlug
+} from './utils/userWorkspace';
 
-const AUTH_SESSION_KEY = 'mk_admin_session_active_v2';
+const AUTH_SESSION_KEY = 'mk_admin_session_user_v3';
 const TEMPLATE_STORAGE_KEY = 'portfolio_pdf_template';
+
+function parseHashRoute() {
+  const hash = window.location.hash || '';
+  if (hash.toLowerCase().includes('/admin') || hash.toLowerCase() === '#admin') {
+    return { view: 'admin', slug: null };
+  }
+  const userMatch = hash.match(/^#\/?u\/([^/?#]+)/i);
+  if (userMatch && userMatch[1]) {
+    return { view: 'user_portfolio', slug: decodeURIComponent(userMatch[1]) };
+  }
+  return { view: 'portfolio', slug: null };
+}
 
 export default function App() {
   const [db, setDb] = useState(() => cloneDefaultDb());
   const [isDirty, setIsDirty] = useState(false);
+  const [route, setRoute] = useState(() => parseHashRoute());
+  const [sessionUser, setSessionUser] = useState(() => {
+    try {
+      const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
   const [activeTemplateId, setActiveTemplateId] = useState(
     () => localStorage.getItem(TEMPLATE_STORAGE_KEY) || 'executive-navy'
-  );
-  const [viewMode, setViewMode] = useState(() =>
-    window.location.hash.toLowerCase().includes('admin') ? 'admin' : 'portfolio'
-  );
-  const [isAdminAuth, setIsAdminAuth] = useState(
-    () => sessionStorage.getItem(AUTH_SESSION_KEY) === 'true'
   );
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
   const [toasts, setToasts] = useState([]);
@@ -86,13 +106,11 @@ export default function App() {
     };
   }, []);
 
-  // Sync theme attribute
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('theme', theme);
   }, [theme]);
 
-  // Sync accent attribute
   useEffect(() => {
     if (accent === 'blue') {
       document.documentElement.removeAttribute('data-accent');
@@ -101,25 +119,44 @@ export default function App() {
     }
   }, [accent]);
 
-  // Sync document title from DB
+  // Hash route listener for #/admin and #/u/<username>
   useEffect(() => {
-    if (db?.profile?.fullName) {
-      document.title = `${db.profile.fullName} · ${db.profile.title || 'Portfolio'}`;
-    }
-  }, [db?.profile?.fullName, db?.profile?.title]);
-
-  // Hash route listener for #/admin
-  useEffect(() => {
-    const onHashChange = () => {
-      if (window.location.hash.toLowerCase().includes('admin')) {
-        setViewMode('admin');
-      } else if (viewMode === 'admin' && !window.location.hash.toLowerCase().includes('admin')) {
-        setViewMode('portfolio');
-      }
-    };
+    const onHashChange = () => setRoute(parseHashRoute());
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
-  }, [viewMode]);
+  }, []);
+
+  // Determine which portfolio is currently rendered:
+  // - Root (#/) ALWAYS renders Primary Portfolio (Manoj) -> zero impact!
+  // - #/u/<slug> renders that specific user's portfolio workspace
+  // - #/admin renders logged-in user's workspace (Super Admin edits Primary; User edits own)
+  const routeUserRecord = useMemo(() => {
+    if (route.view !== 'user_portfolio' || !route.slug) return null;
+    return resolveUserBySlug(db, route.slug);
+  }, [db, route]);
+
+  const activePortfolio = useMemo(() => {
+    if (route.view === 'admin' && sessionUser && sessionUser.role === 'user') {
+      return getWorkspacePortfolioView(db, sessionUser.userId);
+    }
+    if (route.view === 'user_portfolio' && routeUserRecord) {
+      return getWorkspacePortfolioView(db, routeUserRecord.id);
+    }
+    return db;
+  }, [db, route, sessionUser, routeUserRecord]);
+
+  const effectiveTemplateId =
+    route.view === 'user_portfolio' || (route.view === 'admin' && sessionUser?.role === 'user')
+      ? activePortfolio?.pdfSettings?.templateId || 'executive-navy'
+      : activeTemplateId;
+
+  useEffect(() => {
+    if (activePortfolio?.profile?.fullName) {
+      document.title = `${activePortfolio.profile.fullName} · ${
+        activePortfolio.profile.title || 'Portfolio'
+      }`;
+    }
+  }, [activePortfolio?.profile?.fullName, activePortfolio?.profile?.title]);
 
   const handleToggleTheme = () => {
     setTheme((prev) => {
@@ -171,7 +208,75 @@ export default function App() {
     }
   };
 
+  // Update Active Workspace (for Primary or User) without impacting the other
+  const handleUpdateWorkspaceDb = (updatedWorkspace) => {
+    if (sessionUser?.role === 'user') {
+      const uid = sessionUser.userId;
+      const updatedUsers = (db.users || []).map((u) =>
+        u.id === uid && updatedWorkspace.auth
+          ? {
+              ...u,
+              username: updatedWorkspace.auth.username || u.username,
+              displayName: updatedWorkspace.auth.displayName || u.displayName,
+              email: updatedWorkspace.auth.email || u.email,
+              passwordHash: updatedWorkspace.auth.passwordHash || u.passwordHash,
+              salt: updatedWorkspace.auth.salt || u.salt,
+              lastPasswordChange: updatedWorkspace.auth.lastPasswordChange || u.lastPasswordChange
+            }
+          : u
+      );
+      const { auth: _ignore, ...portfolioSections } = updatedWorkspace;
+      const nextFullDb = {
+        ...db,
+        users: updatedUsers,
+        userPortfolios: {
+          ...(db.userPortfolios || {}),
+          [uid]: portfolioSections
+        }
+      };
+      const saved = saveDatabaseLocal(nextFullDb, true);
+      setDb(saved);
+      setIsDirty(true);
+      return;
+    }
+
+    // Super Admin updates ONLY Primary Portfolio while preserving users & userPortfolios
+    const nextFullDb = {
+      ...updatedWorkspace,
+      users: db.users || [],
+      userPortfolios: db.userPortfolios || {}
+    };
+    const saved = saveDatabaseLocal(nextFullDb, true);
+    setDb(saved);
+    setIsDirty(true);
+    if (saved?.pdfSettings?.templateId && saved.pdfSettings.templateId !== activeTemplateId) {
+      setActiveTemplateId(saved.pdfSettings.templateId);
+    }
+  };
+
+  const handleUpdateFullDb = (nextFullDb) => {
+    const merged = mergeWithDefaults(nextFullDb);
+    const saved = saveDatabaseLocal(merged, true);
+    setDb(saved);
+    setIsDirty(true);
+  };
+
   const handleSelectTemplate = (templateId) => {
+    if (route.view === 'user_portfolio' && routeUserRecord) {
+      // Allow visitor/owner previewing #/u/<slug> to preview/save if logged in, or keep local view
+      if (sessionUser?.role === 'user' && sessionUser.userId === routeUserRecord.id) {
+        const currentView = getWorkspacePortfolioView(db, routeUserRecord.id);
+        handleUpdateWorkspaceDb({
+          ...currentView,
+          pdfSettings: { ...(currentView.pdfSettings || {}), templateId }
+        });
+      }
+      setActiveTemplateId(templateId);
+      const tpl = getTemplateById(templateId);
+      showToast(`Resume template switched to "${tpl.name}"!`, 'info');
+      return;
+    }
+
     setActiveTemplateId(templateId);
     localStorage.setItem(TEMPLATE_STORAGE_KEY, templateId);
     setDb((prev) => {
@@ -187,6 +292,18 @@ export default function App() {
   };
 
   const handleUpdatePdfSettings = (patch) => {
+    if (route.view === 'user_portfolio') {
+      if (sessionUser?.role === 'user' && routeUserRecord?.id === sessionUser.userId) {
+        const currentView = getWorkspacePortfolioView(db, routeUserRecord.id);
+        handleUpdateWorkspaceDb({
+          ...currentView,
+          pdfSettings: { ...(currentView.pdfSettings || {}), ...patch }
+        });
+      }
+      showToast('Updated resume layout preferences!', 'info');
+      return;
+    }
+
     setDb((prev) => {
       const next = {
         ...prev,
@@ -202,20 +319,25 @@ export default function App() {
     showToast('Updated resume layout preferences!', 'info');
   };
 
-  // PDF Actions (dynamically generated from live JSON DB)
+  // PDF Actions
+  const getPdfOverrides = () => ({
+    ...(activePortfolio?.pdfSettings || {}),
+    templateId: effectiveTemplateId
+  });
+
   const handleOpenPdf = () => {
     setResumeModalOpen(true);
     try {
-      const ok = openResumePdfInNewTab(db, { ...(db?.pdfSettings || {}), templateId: activeTemplateId });
+      const ok = openResumePdfInNewTab(activePortfolio, getPdfOverrides());
       if (ok) showToast('PDF opened in new browser tab!', 'success');
     } catch {
-      // Modal remains open as fallback
+      // Modal remains open
     }
   };
 
   const handleOpenPdfNewTabOnly = () => {
     try {
-      const ok = openResumePdfInNewTab(db, { ...(db?.pdfSettings || {}), templateId: activeTemplateId });
+      const ok = openResumePdfInNewTab(activePortfolio, getPdfOverrides());
       if (ok) showToast('PDF opened in new browser tab!', 'success');
     } catch {
       showToast('Popup blocked. Use Download PDF instead.', 'info');
@@ -223,11 +345,11 @@ export default function App() {
   };
 
   const handleDownloadPdf = () => {
-    const tpl = getTemplateById(activeTemplateId);
+    const tpl = getTemplateById(effectiveTemplateId);
     showToast(`Generating "${tpl.name}" ATS-100% PDF resume...`, 'info');
     setTimeout(() => {
       try {
-        const filename = downloadResumePdf(db, null, { ...(db?.pdfSettings || {}), templateId: activeTemplateId });
+        const filename = downloadResumePdf(activePortfolio, null, getPdfOverrides());
         if (filename) showToast(`Downloaded: ${filename}`, 'success');
         else window.print();
       } catch {
@@ -237,11 +359,13 @@ export default function App() {
   };
 
   const handleDownloadCustomName = () => {
-    const base = (db?.profile?.resumeFileName || 'Manoj_Kumar_Sharma_Sr_Software_Engineer_Resume').replace(/\.pdf$/i, '');
+    const base = (
+      activePortfolio?.profile?.resumeFileName || 'Resume'
+    ).replace(/\.pdf$/i, '');
     const customName = window.prompt('Enter filename for the PDF (without .pdf extension):', base);
     if (!customName || !customName.trim()) return;
     try {
-      const filename = downloadResumePdf(db, customName, { ...(db?.pdfSettings || {}), templateId: activeTemplateId });
+      const filename = downloadResumePdf(activePortfolio, customName, getPdfOverrides());
       if (filename) showToast(`Downloaded: ${filename}`, 'success');
     } catch {
       window.print();
@@ -250,43 +374,56 @@ export default function App() {
 
   const handlePrint = () => window.print();
 
-  // Admin & JSON DB Handlers
+  // Navigation & Auth Handlers
   const handleOpenAdmin = () => {
-    setViewMode('admin');
     window.location.hash = '#/admin';
+    setRoute({ view: 'admin', slug: null });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBackToSite = () => {
-    setViewMode('portfolio');
-    if (window.location.hash.toLowerCase().includes('admin')) {
+    if (window.location.hash) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
+    setRoute({ view: 'portfolio', slug: null });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLoginSuccess = () => {
-    sessionStorage.setItem(AUTH_SESSION_KEY, 'true');
-    setIsAdminAuth(true);
-    showToast('Signed in to Admin Control Center!', 'success');
+  const handleOpenUserPortfolio = (slug) => {
+    if (!slug) return;
+    window.location.hash = `#/u/${encodeURIComponent(slug)}`;
+    setRoute({ view: 'user_portfolio', slug });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleLoginSuccess = (userSession) => {
+    sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(userSession));
+    setSessionUser(userSession);
+    showToast(`Signed in as ${userSession.displayName}!`, 'success');
+  };
+
+  const handleRegisterSuccess = (nextFullDb, userSession) => {
+    const saved = saveDatabaseLocal(nextFullDb, true);
+    setDb(saved);
+    setIsDirty(true);
+    sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(userSession));
+    setSessionUser(userSession);
+    showToast(`Account & portfolio created for ${userSession.username}!`, 'success');
   };
 
   const handleLogout = () => {
     sessionStorage.removeItem(AUTH_SESSION_KEY);
-    setIsAdminAuth(false);
+    setSessionUser(null);
     showToast('Signed out from Admin.', 'info');
   };
 
-  const handleUpdateDb = (nextDb) => {
-    const saved = saveDatabaseLocal(nextDb, true);
-    setDb(saved);
-    setIsDirty(true);
-    if (saved?.pdfSettings?.templateId && saved.pdfSettings.templateId !== activeTemplateId) {
-      setActiveTemplateId(saved.pdfSettings.templateId);
-    }
-  };
-
   const handleExportJson = () => {
+    if (sessionUser?.role === 'user') {
+      const workspaceExport = getWorkspacePortfolioView(db, sessionUser.userId);
+      exportDatabaseJson(workspaceExport, `${sessionUser.username}-portfolio.json`);
+      showToast(`Exported ${sessionUser.username}-portfolio.json!`, 'success');
+      return;
+    }
     const published = exportDatabaseJson(db, 'portfolio-db.json');
     setDb(published);
     setIsDirty(false);
@@ -296,8 +433,12 @@ export default function App() {
   const handleImportJsonFile = async (file) => {
     try {
       const imported = await importDatabaseJsonFile(file);
-      setDb(imported);
-      setIsDirty(true);
+      if (sessionUser?.role === 'user') {
+        handleUpdateWorkspaceDb(imported);
+      } else {
+        setDb(imported);
+        setIsDirty(true);
+      }
       showToast('Imported JSON database successfully!', 'success');
     } catch (err) {
       showToast(err.message || 'Import failed.', 'error');
@@ -340,18 +481,53 @@ export default function App() {
     showToast('Reset database to deployed portfolio-db.json!', 'info');
   };
 
+  // Unknown user portfolio slug fallback
+  if (route.view === 'user_portfolio' && !routeUserRecord) {
+    return (
+      <>
+        <AmbientBackground theme={theme} />
+        <div className="admin-shell">
+          <div className="admin-login-wrapper">
+            <div className="admin-login-card" style={{ textAlign: 'center' }}>
+              <div className="admin-login-badge">
+                <i className="fas fa-user-slash" /> Workspace Not Found
+              </div>
+              <h1>Portfolio "{route.slug}" Not Found</h1>
+              <p className="admin-login-sub">
+                This user portfolio does not exist in the current JSON database yet. Sign in or create an
+                account in Admin to launch it.
+              </p>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+                <button type="button" className="admin-btn primary" onClick={handleBackToSite}>
+                  <i className="fas fa-home" /> Go to Main Portfolio
+                </button>
+                <button type="button" className="admin-btn" onClick={handleOpenAdmin}>
+                  <i className="fas fa-user-plus" /> Open Admin / Sign Up
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ToastContainer toasts={toasts} />
+      </>
+    );
+  }
+
   return (
     <>
       <AmbientBackground theme={theme} />
 
-      {viewMode === 'admin' ? (
-        isAdminAuth ? (
+      {route.view === 'admin' ? (
+        sessionUser ? (
           <AdminPanel
-            db={db}
+            sessionUser={sessionUser}
+            fullDb={db}
+            workspaceDb={activePortfolio}
             isDirty={isDirty}
             theme={theme}
             onToggleTheme={handleToggleTheme}
-            onUpdateDb={handleUpdateDb}
+            onUpdateWorkspaceDb={handleUpdateWorkspaceDb}
+            onUpdateFullDb={handleUpdateFullDb}
             onExportJson={handleExportJson}
             onImportJsonFile={handleImportJsonFile}
             onLinkSaveJson={handleLinkSaveJson}
@@ -360,6 +536,7 @@ export default function App() {
             onDownloadPdf={handleDownloadPdf}
             onOpenPdf={handleOpenPdfNewTabOnly}
             onBackToSite={handleBackToSite}
+            onOpenUserPortfolio={handleOpenUserPortfolio}
             onLogout={handleLogout}
             onToast={showToast}
           />
@@ -367,15 +544,33 @@ export default function App() {
           <AdminLogin
             db={db}
             onLoginSuccess={handleLoginSuccess}
+            onRegisterSuccess={handleRegisterSuccess}
             onBackToSite={handleBackToSite}
           />
         )
       ) : (
         <>
+          {route.view === 'user_portfolio' && routeUserRecord && (
+            <div className="user-workspace-banner">
+              <span>
+                <i className="fas fa-user-check" /> Viewing User Portfolio:{' '}
+                <strong>{activePortfolio?.profile?.fullName}</strong> (<code>#/u/{routeUserRecord.portfolioSlug}</code>)
+              </span>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button type="button" className="admin-btn sm" onClick={handleBackToSite}>
+                  <i className="fas fa-home" /> Main Portfolio
+                </button>
+                <button type="button" className="admin-btn sm primary" onClick={handleOpenAdmin}>
+                  <i className="fas fa-sliders" /> Manage in Admin
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="page">
             <div className="card-container">
               <Navbar
-                profile={db.profile}
+                profile={activePortfolio.profile}
                 theme={theme}
                 accent={accent}
                 onToggleTheme={handleToggleTheme}
@@ -387,9 +582,9 @@ export default function App() {
               />
 
               <Hero
-                profile={db.profile}
-                terminal={db.terminal}
-                selectedTemplateId={activeTemplateId}
+                profile={activePortfolio.profile}
+                terminal={activePortfolio.terminal}
+                selectedTemplateId={effectiveTemplateId}
                 onSelectTemplate={handleSelectTemplate}
                 onCopy={handleCopy}
                 onOpenPdf={handleOpenPdf}
@@ -398,24 +593,24 @@ export default function App() {
               />
 
               <main className="main">
-                <About profile={db.profile} about={db.about} />
-                <Skills skills={db.skills} />
+                <About profile={activePortfolio.profile} about={activePortfolio.about} />
+                <Skills skills={activePortfolio.skills} />
                 <ArchitectureBlueprint
-                  architecture={db.architecture}
+                  architecture={activePortfolio.architecture}
                   onToast={showToast}
                 />
                 <Timeline
-                  experience={db.experience}
-                  experienceYears={db.profile.experienceYears}
+                  experience={activePortfolio.experience}
+                  experienceYears={activePortfolio.profile.experienceYears}
                 />
-                <Projects projects={db.projects} />
-                <Education education={db.education} />
+                <Projects projects={activePortfolio.projects} />
+                <Education education={activePortfolio.education} />
                 <ResumeSection
-                  profile={db.profile}
-                  projectsCount={(db.projects || []).length}
-                  education={db.education}
-                  selectedTemplateId={activeTemplateId}
-                  pdfSettings={db.pdfSettings}
+                  profile={activePortfolio.profile}
+                  projectsCount={(activePortfolio.projects || []).length}
+                  education={activePortfolio.education}
+                  selectedTemplateId={effectiveTemplateId}
+                  pdfSettings={activePortfolio.pdfSettings}
                   onSelectTemplate={handleSelectTemplate}
                   onUpdatePdfSettings={handleUpdatePdfSettings}
                   onOpenPdf={handleOpenPdf}
@@ -426,7 +621,7 @@ export default function App() {
               </main>
 
               <Footer
-                profile={db.profile}
+                profile={activePortfolio.profile}
                 onCopy={handleCopy}
                 onOpenAdmin={handleOpenAdmin}
               />
@@ -435,8 +630,8 @@ export default function App() {
 
           <ResumeModal
             isOpen={resumeModalOpen}
-            db={db}
-            selectedTemplateId={activeTemplateId}
+            db={activePortfolio}
+            selectedTemplateId={effectiveTemplateId}
             onSelectTemplate={handleSelectTemplate}
             onClose={() => setResumeModalOpen(false)}
             onDownloadPdf={handleDownloadPdf}

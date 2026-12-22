@@ -26,7 +26,12 @@ export function mergeWithDefaults(candidate) {
     uiSettings: { ...base.uiSettings, ...(candidate.uiSettings || {}) },
     experience: Array.isArray(candidate.experience) ? candidate.experience : base.experience,
     projects: Array.isArray(candidate.projects) ? candidate.projects : base.projects,
-    education: Array.isArray(candidate.education) ? candidate.education : base.education
+    education: Array.isArray(candidate.education) ? candidate.education : base.education,
+    users: Array.isArray(candidate.users) ? candidate.users : [],
+    userPortfolios:
+      candidate.userPortfolios && typeof candidate.userPortfolios === 'object'
+        ? candidate.userPortfolios
+        : {}
   };
 }
 

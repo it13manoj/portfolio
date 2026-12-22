@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
-  "publishedAt": "2026-12-22T08:45:00.000Z",
-  "updatedAt": "2026-12-22T08:45:00.000Z",
+  "publishedAt": "2026-12-22T09:00:00.000Z",
+  "updatedAt": "2026-12-22T09:00:00.000Z",
   "auth": {
     "username": "admin",
     "displayName": "Manoj Kumar Sharma",
@@ -521,5 +521,7 @@
   "uiSettings": {
     "defaultTheme": "light",
     "defaultAccent": "blue"
-  }
+  },
+  "users": [],
+  "userPortfolios": {}
 }

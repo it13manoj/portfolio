@@ -1028,3 +1028,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+.user-workspace-banner {
+  max-width: 1260px;
+  margin: 0 auto 12px auto;
+  padding: 10px 18px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: .84rem;
+  color: var(--text);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  z-index: 5;
+}
+
+.user-workspace-banner i {
+  color: var(--accent);
+}

@@ -5,28 +5,19 @@ import TerminalArchEditor from './sections/TerminalArchEditor';
 import ExperienceProjectsEditor from './sections/ExperienceProjectsEditor';
 import EducationPdfSecurityEditor from './sections/EducationPdfSecurityEditor';
 import JsonDatabaseEditor from './sections/JsonDatabaseEditor';
+import UsersWorkspacesEditor from './sections/UsersWorkspacesEditor';
 import ResumeTemplatePicker from '../ResumeTemplatePicker';
 import { getStorageUsageInfo } from '../../services/dbService';
 
-const ADMIN_TABS = [
-  { id: 'overview', label: 'Overview', icon: 'fas fa-gauge-high' },
-  { id: 'templates', label: 'Resume Templates (20)', icon: 'fas fa-palette' },
-  { id: 'profile', label: 'Profile, Hero & Photo', icon: 'fas fa-id-card' },
-  { id: 'about_skills', label: 'About & Skills', icon: 'fas fa-layer-group' },
-  { id: 'terminal_arch', label: 'Terminal & Architecture', icon: 'fas fa-network-wired' },
-  { id: 'experience', label: 'Experience Timeline', icon: 'fas fa-briefcase' },
-  { id: 'projects', label: 'Projects & Images', icon: 'fas fa-diagram-project' },
-  { id: 'education_pdf', label: 'Education & PDF Config', icon: 'fas fa-graduation-cap' },
-  { id: 'security', label: 'User & Password', icon: 'fas fa-user-shield' },
-  { id: 'json_db', label: 'JSON File Database', icon: 'fas fa-database' }
-];
-
 export default function AdminPanel({
-  db,
+  sessionUser,
+  fullDb,
+  workspaceDb,
   isDirty,
   theme,
   onToggleTheme,
-  onUpdateDb,
+  onUpdateWorkspaceDb,
+  onUpdateFullDb,
   onExportJson,
   onImportJsonFile,
   onLinkSaveJson,
@@ -35,11 +26,30 @@ export default function AdminPanel({
   onDownloadPdf,
   onOpenPdf,
   onBackToSite,
+  onOpenUserPortfolio,
   onLogout,
   onToast
 }) {
   const [activeTab, setActiveTab] = useState('overview');
-  const usage = getStorageUsageInfo(db);
+  const isSuperAdmin = sessionUser?.role === 'super_admin';
+  const db = workspaceDb || fullDb;
+  const usage = getStorageUsageInfo(fullDb);
+
+  const ADMIN_TABS = [
+    { id: 'overview', label: 'Overview', icon: 'fas fa-gauge-high' },
+    { id: 'templates', label: 'Resume Templates (20)', icon: 'fas fa-palette' },
+    { id: 'profile', label: 'Profile, Hero & Photo', icon: 'fas fa-id-card' },
+    { id: 'about_skills', label: 'About & Skills', icon: 'fas fa-layer-group' },
+    { id: 'terminal_arch', label: 'Terminal & Architecture', icon: 'fas fa-network-wired' },
+    { id: 'experience', label: 'Experience Timeline', icon: 'fas fa-briefcase' },
+    { id: 'projects', label: 'Projects & Images', icon: 'fas fa-diagram-project' },
+    { id: 'education_pdf', label: 'Education & PDF Config', icon: 'fas fa-graduation-cap' },
+    { id: 'security', label: 'User & Password', icon: 'fas fa-user-shield' },
+    ...(isSuperAdmin
+      ? [{ id: 'users', label: `Users & Portfolios (${(fullDb?.users || []).length})`, icon: 'fas fa-users' }]
+      : []),
+    { id: 'json_db', label: 'JSON File Database', icon: 'fas fa-database' }
+  ];
 
   return (
     <div className="admin-shell">
@@ -50,9 +60,10 @@ export default function AdminPanel({
               <i className="fas fa-shield-halved" />
             </div>
             <div>
-              <h2>Portfolio Admin CMS</h2>
+              <h2>{isSuperAdmin ? 'Portfolio Admin CMS' : `${db?.profile?.fullName || sessionUser?.username} — Studio`}</h2>
               <span>
-                Signed in as <strong>{db?.auth?.username || 'admin'}</strong> · JSON DB ({usage.kb} KB)
+                Signed in as <strong>{sessionUser?.username || 'admin'}</strong> (
+                {isSuperAdmin ? 'Primary Super Admin' : `Workspace #/u/${sessionUser?.portfolioSlug}`}) · JSON DB ({usage.kb} KB)
               </span>
             </div>
           </div>
@@ -75,8 +86,14 @@ export default function AdminPanel({
               <i className="fas fa-download" /> Export JSON
             </button>
 
-            <button type="button" className="admin-btn sm" onClick={onBackToSite}>
-              <i className="fas fa-eye" /> View Portfolio
+            <button
+              type="button"
+              className="admin-btn sm"
+              onClick={() =>
+                isSuperAdmin ? onBackToSite() : onOpenUserPortfolio(sessionUser?.portfolioSlug)
+              }
+            >
+              <i className="fas fa-eye" /> {isSuperAdmin ? 'View Portfolio' : 'View My Portfolio'}
             </button>
 
             <button type="button" className="admin-btn sm danger" onClick={onLogout}>
@@ -100,10 +117,11 @@ export default function AdminPanel({
             ))}
 
             <div className="admin-sidebar-footer">
-              <strong>Frontend-Only Engine</strong>
+              <strong>{isSuperAdmin ? 'Super Admin Mode' : 'Isolated User Mode'}</strong>
               <br />
-              No server needed. All edits update the live React app &amp; PDF generator immediately and
-              save to JSON.
+              {isSuperAdmin
+                ? 'Manage your primary portfolio and create isolated user portfolios.'
+                : `Edits only update your portfolio (#/u/${sessionUser?.portfolioSlug}). Primary portfolio is protected.`}
             </div>
           </aside>
 
@@ -112,15 +130,17 @@ export default function AdminPanel({
               <div>
                 <div className="admin-panel-head">
                   <h3>
-                    <i className="fas fa-gauge-high" /> Control Center Overview
+                    <i className="fas fa-gauge-high" />{' '}
+                    {isSuperAdmin ? 'Control Center Overview' : 'Your Portfolio & Resume Workspace'}
                   </h3>
                 </div>
 
                 <div className="admin-alert">
                   <i className="fas fa-wand-magic-sparkles" style={{ marginRight: 8 }} />
-                  Welcome, <strong>{db?.auth?.displayName || db?.profile?.fullName}</strong>! Every field,
-                  profile photo, project screenshot, resume bullet, and admin password is managed right here
-                  in your browser and backed by <code>portfolio-db.json</code>.
+                  Welcome, <strong>{db?.profile?.fullName || sessionUser?.displayName}</strong>!{' '}
+                  {isSuperAdmin
+                    ? 'Every field, photo, project, resume template, and multi-user portfolio is managed right here inside the JSON database.'
+                    : `Your portfolio is published at #/u/${sessionUser?.portfolioSlug} and completely isolated from the primary site.`}
                 </div>
 
                 <div className="admin-stat-grid">
@@ -137,8 +157,8 @@ export default function AdminPanel({
                     <div className="lbl">Tech Tags</div>
                   </div>
                   <div className="admin-stat-box">
-                    <div className="num">{usage.kb} KB</div>
-                    <div className="lbl">JSON DB Size</div>
+                    <div className="num">{isSuperAdmin ? (fullDb?.users || []).length + 1 : '20'}</div>
+                    <div className="lbl">{isSuperAdmin ? 'Total Workspaces' : 'ATS Templates'}</div>
                   </div>
                 </div>
 
@@ -151,17 +171,19 @@ export default function AdminPanel({
                     <button type="button" className="admin-btn" onClick={() => setActiveTab('projects')}>
                       <i className="fas fa-diagram-project" /> Manage Projects
                     </button>
-                    <button type="button" className="admin-btn" onClick={() => setActiveTab('security')}>
-                      <i className="fas fa-key" /> Change User / Password
-                    </button>
-                    <button type="button" className="admin-btn" onClick={() => setActiveTab('json_db')}>
-                      <i className="fas fa-database" /> JSON Import / Export
-                    </button>
                     <button type="button" className="admin-btn" onClick={() => setActiveTab('templates')}>
                       <i className="fas fa-palette" /> Choose Resume Template (20 ATS)
                     </button>
                     <button type="button" className="admin-btn" onClick={onDownloadPdf}>
                       <i className="fas fa-file-pdf" /> Download Live PDF Resume
+                    </button>
+                    {isSuperAdmin && (
+                      <button type="button" className="admin-btn" onClick={() => setActiveTab('users')}>
+                        <i className="fas fa-users" /> Manage Users &amp; Portfolios
+                      </button>
+                    )}
+                    <button type="button" className="admin-btn" onClick={() => setActiveTab('security')}>
+                      <i className="fas fa-key" /> Change User / Password
                     </button>
                   </div>
                 </div>
@@ -190,15 +212,17 @@ export default function AdminPanel({
                     selectedTemplateId={db?.pdfSettings?.templateId || 'executive-navy'}
                     pdfSettings={db?.pdfSettings || {}}
                     onSelectTemplate={(tplId) => {
-                      onUpdateDb({
+                      onUpdateWorkspaceDb({
                         ...db,
                         pdfSettings: { ...(db.pdfSettings || {}), templateId: tplId }
                       });
-                      localStorage.setItem('portfolio_pdf_template', tplId);
+                      if (isSuperAdmin) {
+                        localStorage.setItem('portfolio_pdf_template', tplId);
+                      }
                       onToast('Active PDF Resume template updated & saved to JSON DB!', 'success');
                     }}
                     onUpdatePdfSettings={(patch) => {
-                      onUpdateDb({
+                      onUpdateWorkspaceDb({
                         ...db,
                         pdfSettings: { ...(db.pdfSettings || {}), ...patch }
                       });
@@ -209,19 +233,19 @@ export default function AdminPanel({
               </div>
             )}
 
-            {activeTab === 'profile' && <ProfileHeroEditor db={db} onUpdateDb={onUpdateDb} />}
-            {activeTab === 'about_skills' && <AboutSkillsEditor db={db} onUpdateDb={onUpdateDb} />}
-            {activeTab === 'terminal_arch' && <TerminalArchEditor db={db} onUpdateDb={onUpdateDb} />}
+            {activeTab === 'profile' && <ProfileHeroEditor db={db} onUpdateDb={onUpdateWorkspaceDb} />}
+            {activeTab === 'about_skills' && <AboutSkillsEditor db={db} onUpdateDb={onUpdateWorkspaceDb} />}
+            {activeTab === 'terminal_arch' && <TerminalArchEditor db={db} onUpdateDb={onUpdateWorkspaceDb} />}
             {activeTab === 'experience' && (
-              <ExperienceProjectsEditor db={db} onUpdateDb={onUpdateDb} mode="experience" />
+              <ExperienceProjectsEditor db={db} onUpdateDb={onUpdateWorkspaceDb} mode="experience" />
             )}
             {activeTab === 'projects' && (
-              <ExperienceProjectsEditor db={db} onUpdateDb={onUpdateDb} mode="projects" />
+              <ExperienceProjectsEditor db={db} onUpdateDb={onUpdateWorkspaceDb} mode="projects" />
             )}
             {activeTab === 'education_pdf' && (
               <EducationPdfSecurityEditor
                 db={db}
-                onUpdateDb={onUpdateDb}
+                onUpdateDb={onUpdateWorkspaceDb}
                 onToast={onToast}
                 mode="education"
               />
@@ -229,16 +253,24 @@ export default function AdminPanel({
             {activeTab === 'security' && (
               <EducationPdfSecurityEditor
                 db={db}
-                onUpdateDb={onUpdateDb}
+                onUpdateDb={onUpdateWorkspaceDb}
                 onToast={onToast}
                 mode="security"
               />
             )}
+            {activeTab === 'users' && isSuperAdmin && (
+              <UsersWorkspacesEditor
+                fullDb={fullDb}
+                onUpdateFullDb={onUpdateFullDb}
+                onOpenUserPortfolio={onOpenUserPortfolio}
+                onToast={onToast}
+              />
+            )}
             {activeTab === 'json_db' && (
               <JsonDatabaseEditor
-                db={db}
+                db={isSuperAdmin ? fullDb : db}
                 isDirty={isDirty}
-                onUpdateDb={onUpdateDb}
+                onUpdateDb={isSuperAdmin ? onUpdateFullDb : onUpdateWorkspaceDb}
                 onExportJson={onExportJson}
                 onImportJsonFile={onImportJsonFile}
                 onLinkSaveJson={onLinkSaveJson}

@@ -1,37 +1,35 @@
 import React, { useState } from 'react';
-import { verifyPassword } from '../../utils/crypto';
+import { authenticateAnyUser, registerUserWorkspace, slugifyUsername } from '../../utils/userWorkspace';
 
-export default function AdminLogin({ db, onLoginSuccess, onBackToSite }) {
+export default function AdminLogin({ db, onLoginSuccess, onRegisterSuccess, onBackToSite }) {
+  const [authTab, setAuthTab] = useState('login'); // 'login' | 'register'
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
+
+  // Registration fields
+  const [regName, setRegName] = useState('');
+  const [regUsername, setRegUsername] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regTitle, setRegTitle] = useState('Software Engineer');
+  const [regPassword, setRegPassword] = useState('');
+
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
 
   const auth = db?.auth || {};
+  const userCount = (db?.users || []).length;
 
-  const handleSubmit = async (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setChecking(true);
     try {
-      const cleanUser = username.trim();
-      if (!cleanUser || !password) {
-        setError('Please enter both username and password.');
-        setChecking(false);
-        return;
-      }
-
-      const userMatches =
-        cleanUser.toLowerCase() === (auth.username || 'admin').toLowerCase() ||
-        cleanUser.toLowerCase() === (auth.email || '').toLowerCase();
-
-      const passValid = await verifyPassword(password, auth);
-
-      if (userMatches && passValid) {
-        onLoginSuccess();
+      const sessionUser = await authenticateAnyUser(username, password, db);
+      if (sessionUser) {
+        onLoginSuccess(sessionUser);
       } else {
-        setError('Invalid username or password against current JSON database.');
+        setError('Invalid username/email or password.');
       }
     } catch {
       setError('Authentication check failed.');
@@ -40,98 +38,230 @@ export default function AdminLogin({ db, onLoginSuccess, onBackToSite }) {
     }
   };
 
+  const handleRegisterSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setChecking(true);
+    try {
+      if (!regName.trim() || !regUsername.trim() || !regEmail.trim() || !regPassword) {
+        throw new Error('Please fill in Full Name, Username, Email, and Password.');
+      }
+      const result = await registerUserWorkspace(db, {
+        fullName: regName,
+        username: regUsername,
+        email: regEmail,
+        title: regTitle,
+        password: regPassword
+      });
+      onRegisterSuccess(result.nextDb, result.sessionUser);
+    } catch (err) {
+      setError(err.message || 'Could not create account.');
+    } finally {
+      setChecking(false);
+    }
+  };
+
   return (
     <div className="admin-shell">
       <div className="admin-login-wrapper">
-        <div className="admin-login-card">
+        <div className="admin-login-card" style={{ maxWidth: 490 }}>
           <div className="admin-login-badge">
-            <i className="fas fa-shield-halved" /> Frontend JSON CMS
+            <i className="fas fa-shield-halved" /> Multi-User Portfolio &amp; Resume CMS
           </div>
-          <h1>Admin Control Center</h1>
+          <h1>{authTab === 'login' ? 'Admin Control Center' : 'Create Your Portfolio & Resume'}</h1>
           <p className="admin-login-sub">
-            Sign in to manage all portfolio fields, upload images, edit resume PDF data,
-            update credentials, and export your JSON database — zero backend required.
+            {authTab === 'login'
+              ? 'Sign in as Primary Admin or with your own user account to manage your isolated portfolio & 20 ATS resume templates.'
+              : 'Register a new user workspace inside the JSON database. Your portfolio and resume are completely isolated from the main portfolio.'}
           </p>
 
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            <div className="admin-field">
-              <label htmlFor="adminUser">Username or Email</label>
-              <input
-                id="adminUser"
-                type="text"
-                className="admin-input"
-                placeholder="admin"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                autoComplete="username"
-              />
-            </div>
+          <div className="tpl-filter-row" style={{ marginBottom: 18 }}>
+            <button
+              type="button"
+              className={`tpl-filter-pill ${authTab === 'login' ? 'active' : ''}`}
+              onClick={() => {
+                setAuthTab('login');
+                setError('');
+              }}
+            >
+              <i className="fas fa-right-to-bracket" /> Sign In
+            </button>
+            <button
+              type="button"
+              className={`tpl-filter-pill ${authTab === 'register' ? 'active' : ''}`}
+              onClick={() => {
+                setAuthTab('register');
+                setError('');
+              }}
+            >
+              <i className="fas fa-user-plus" /> Create User Portfolio ({userCount} active)
+            </button>
+          </div>
 
-            <div className="admin-field">
-              <label htmlFor="adminPass">Password</label>
-              <div style={{ position: 'relative' }}>
+          {authTab === 'login' ? (
+            <form onSubmit={handleLoginSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="admin-field">
+                <label htmlFor="adminUser">Username or Email</label>
                 <input
-                  id="adminPass"
-                  type={showPass ? 'text' : 'password'}
+                  id="adminUser"
+                  type="text"
                   className="admin-input"
-                  style={{ paddingRight: 42 }}
-                  placeholder="Enter admin password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="current-password"
+                  placeholder="admin or your username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  autoComplete="username"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPass((p) => !p)}
+              </div>
+
+              <div className="admin-field">
+                <label htmlFor="adminPass">Password</label>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    id="adminPass"
+                    type={showPass ? 'text' : 'password'}
+                    className="admin-input"
+                    style={{ paddingRight: 42 }}
+                    placeholder="Enter password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPass((p) => !p)}
+                    style={{
+                      position: 'absolute',
+                      right: 10,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      background: 'transparent',
+                      border: 'none',
+                      color: 'var(--text-soft)',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <i className={`fas ${showPass ? 'fa-eye-slash' : 'fa-eye'}`} />
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div
                   style={{
-                    position: 'absolute',
-                    right: 10,
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--text-soft)',
-                    cursor: 'pointer'
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    background: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    color: '#ef4444',
+                    fontSize: '.82rem',
+                    fontWeight: 600
                   }}
-                  title={showPass ? 'Hide password' : 'Show password'}
                 >
-                  <i className={`fas ${showPass ? 'fa-eye-slash' : 'fa-eye'}`} />
+                  <i className="fas fa-circle-exclamation" style={{ marginRight: 6 }} />
+                  {error}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: 10, marginTop: 4, flexWrap: 'wrap' }}>
+                <button type="submit" className="admin-btn primary" style={{ flex: 1 }} disabled={checking}>
+                  <i className={`fas ${checking ? 'fa-spinner fa-spin' : 'fa-right-to-bracket'}`} />{' '}
+                  {checking ? 'Verifying...' : 'Sign In'}
+                </button>
+                <button type="button" className="admin-btn" onClick={onBackToSite}>
+                  <i className="fas fa-arrow-left" /> Portfolio
                 </button>
               </div>
-            </div>
-
-            {error && (
-              <div
-                style={{
-                  padding: '10px 12px',
-                  borderRadius: 10,
-                  background: 'rgba(239, 68, 68, 0.1)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                  color: '#ef4444',
-                  fontSize: '.82rem',
-                  fontWeight: 600
-                }}
-              >
-                <i className="fas fa-circle-exclamation" style={{ marginRight: 6 }} />
-                {error}
+            </form>
+          ) : (
+            <form onSubmit={handleRegisterSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="admin-field">
+                <label>Full Name</label>
+                <input
+                  className="admin-input"
+                  placeholder="e.g., Rahul Verma"
+                  value={regName}
+                  onChange={(e) => {
+                    setRegName(e.target.value);
+                    if (!regUsername) setRegUsername(slugifyUsername(e.target.value));
+                  }}
+                />
               </div>
-            )}
 
-            <div style={{ display: 'flex', gap: 10, marginTop: 4, flexWrap: 'wrap' }}>
-              <button type="submit" className="admin-btn primary" style={{ flex: 1 }} disabled={checking}>
-                <i className={`fas ${checking ? 'fa-spinner fa-spin' : 'fa-right-to-bracket'}`} />{' '}
-                {checking ? 'Verifying...' : 'Sign In to Admin'}
-              </button>
-              <button type="button" className="admin-btn" onClick={onBackToSite}>
-                <i className="fas fa-arrow-left" /> Portfolio
-              </button>
-            </div>
-          </form>
+              <div className="admin-form-grid">
+                <div className="admin-field">
+                  <label>Username (Portfolio URL)</label>
+                  <input
+                    className="admin-input mono"
+                    placeholder="rahul-verma"
+                    value={regUsername}
+                    onChange={(e) => setRegUsername(e.target.value)}
+                  />
+                </div>
+                <div className="admin-field">
+                  <label>Role / Designation</label>
+                  <input
+                    className="admin-input"
+                    placeholder="Full-Stack Developer"
+                    value={regTitle}
+                    onChange={(e) => setRegTitle(e.target.value)}
+                  />
+                </div>
+              </div>
 
-          {auth.username === 'admin' && auth.salt === 'mk-portfolio-2026' && (
+              <div className="admin-field">
+                <label>Email Address</label>
+                <input
+                  type="email"
+                  className="admin-input"
+                  placeholder="rahul@example.com"
+                  value={regEmail}
+                  onChange={(e) => setRegEmail(e.target.value)}
+                />
+              </div>
+
+              <div className="admin-field">
+                <label>Create Password (min 4 chars)</label>
+                <input
+                  type="password"
+                  className="admin-input"
+                  placeholder="Enter password for your workspace"
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                />
+              </div>
+
+              {error && (
+                <div
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: 10,
+                    background: 'rgba(239, 68, 68, 0.1)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    color: '#ef4444',
+                    fontSize: '.82rem',
+                    fontWeight: 600
+                  }}
+                >
+                  <i className="fas fa-circle-exclamation" style={{ marginRight: 6 }} />
+                  {error}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: 10, marginTop: 4, flexWrap: 'wrap' }}>
+                <button type="submit" className="admin-btn primary" style={{ flex: 1 }} disabled={checking}>
+                  <i className="fas fa-rocket" /> Create Account &amp; Open My CMS
+                </button>
+                <button type="button" className="admin-btn" onClick={onBackToSite}>
+                  <i className="fas fa-arrow-left" /> Back
+                </button>
+              </div>
+            </form>
+          )}
+
+          {authTab === 'login' && auth.username === 'admin' && auth.salt === 'mk-portfolio-2026' && (
             <div className="admin-demo-hint">
               <div>
-                Default login: <code>admin</code> / <code>admin123</code>
+                Primary Admin: <code>admin</code> / <code>admin123</code>
               </div>
               <button
                 type="button"
@@ -141,7 +271,7 @@ export default function AdminLogin({ db, onLoginSuccess, onBackToSite }) {
                   setPassword('admin123');
                 }}
               >
-                Fill Default
+                Fill Primary Admin
               </button>
             </div>
           )}
