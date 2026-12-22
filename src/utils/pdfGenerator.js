@@ -1,6 +1,21 @@
 import { jsPDF } from 'jspdf';
 
 /**
+ * Sanitizes characters not supported by standard PDF Type1 Helvetica font
+ * (e.g., Unicode arrows or bullets entered via Admin Panel).
+ */
+function safePdfText(value) {
+  return String(value ?? '')
+    .replace(/↔/g, '<->')
+    .replace(/→/g, '->')
+    .replace(/←/g, '<-')
+    .replace(/▸/g, '-')
+    .replace(/•/g, '*')
+    .replace(/[“”]/g, '"')
+    .replace(/[‘’]/g, "'");
+}
+
+/**
  * Dynamically builds the publication-grade executive vector PDF resume
  * directly from the active JSON database (`db`).
  */
@@ -12,7 +27,8 @@ export function buildResumePdf(db) {
   const pageHeight = 841.89;
   const marginX = 36;
   const contentWidth = pageWidth - marginX * 2;
-  let y = 120;
+  const bottomLimit = pageHeight - 40; // Clear margin above running footer
+  let y = 122; // Page 1 starts cleanly below the 100pt executive banner
 
   const profile = db.profile || {};
   const about = db.about || {};
@@ -23,22 +39,24 @@ export function buildResumePdf(db) {
   const pdfSettings = db.pdfSettings || {};
 
   function checkBreak(neededHeight) {
-    if (y + neededHeight > pageHeight - 38) {
+    if (y + neededHeight > bottomLimit) {
       doc.addPage();
-      y = 54;
+      y = 52; // Clean breathing room below 28pt running header on pages 2+
       return true;
     }
     return false;
   }
 
-  // Page 1 Executive Top Banner (Height: 100pt)
-  doc.setFillColor(15, 23, 42);
+  // =========================================================================
+  // PAGE 1 EXECUTIVE TOP BANNER (Height: 100pt)
+  // =========================================================================
+  doc.setFillColor(15, 23, 42); // Slate 900
   doc.rect(0, 0, pageWidth, 100, 'F');
 
-  doc.setFillColor(56, 189, 248);
+  doc.setFillColor(56, 189, 248); // Sky 400 bottom bar
   doc.rect(0, 97, pageWidth, 3, 'F');
 
-  doc.setFillColor(37, 99, 235);
+  doc.setFillColor(37, 99, 235); // Blue 600 left accent
   doc.rect(0, 0, 5, 97, 'F');
 
   // Optional Avatar Image in Banner Top-Right
@@ -54,41 +72,52 @@ export function buildResumePdf(db) {
       doc.addImage(profile.avatarImage, imgFormat, imgX, imgY, imgSize, imgSize);
       headerTextWidth = contentWidth - imgSize - 16;
     } catch {
-      // Ignore invalid image format in PDF gracefully
+      // Gracefully skip unsupported image formats
     }
   }
 
-  // Candidate Name (22pt Bold White)
+  // Candidate Name (21pt Bold White)
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(22);
+  doc.setFontSize(21);
   doc.setTextColor(255, 255, 255);
-  doc.text((profile.fullName || 'MANOJ KUMAR SHARMA').toUpperCase(), marginX, 36);
+  doc.text(safePdfText(profile.fullName || 'MANOJ KUMAR SHARMA').toUpperCase(), marginX, 35);
 
-  // Designation (12pt Bold Cyan)
+  // Designation (11.5pt Bold Cyan)
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
+  doc.setFontSize(11.5);
   doc.setTextColor(56, 189, 248);
-  const bannerRole = (pdfSettings.bannerRole || profile.title || 'SENIOR SOFTWARE ENGINEER & CLOUD ARCHITECT').toUpperCase();
-  doc.text(bannerRole, marginX, 55);
+  const bannerRole = safePdfText(
+    pdfSettings.bannerRole || profile.title || 'SENIOR SOFTWARE ENGINEER & CLOUD ARCHITECT'
+  ).toUpperCase();
+  doc.text(bannerRole, marginX, 53);
 
-  // Contact line (9.5pt Crisp White/Slate)
+  // Contact line (9pt Crisp White/Slate)
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.2);
+  doc.setFontSize(9);
   doc.setTextColor(241, 245, 249);
-  const contactStr = `Email: ${profile.email || ''}  |  Phone: ${profile.phone || ''}  |  Location: ${profile.fullLocation || profile.shortLocation || ''}`;
+  const contactStr = safePdfText(
+    `Email: ${profile.email || ''}   |   Phone: ${profile.phone || ''}   |   Location: ${
+      profile.fullLocation || profile.shortLocation || ''
+    }`
+  );
   const contactLines = doc.splitTextToSize(contactStr, headerTextWidth);
-  doc.text(contactLines[0] || contactStr, marginX, 72);
+  doc.text(contactLines[0] || contactStr, marginX, 71);
 
-  // Core Stack Summary Bar (9.0pt Light Cyan)
+  // Core Stack Summary Bar (8.6pt Light Cyan)
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.8);
+  doc.setFontSize(8.6);
   doc.setTextColor(186, 230, 253);
-  const stackLine = `Core Stack: ${profile.coreStackSummary || ''}`;
+  const stackLine = safePdfText(`Core Stack: ${profile.coreStackSummary || ''}`);
   const stackLines = doc.splitTextToSize(stackLine, headerTextWidth);
-  doc.text(stackLines[0] || stackLine, marginX, 86);
+  doc.text(stackLines[0] || stackLine, marginX, 85);
 
+  // =========================================================================
+  // LAYOUT HELPERS (WITH MATHEMATICAL CLEARANCE AGAINST ALL OVERLAPS)
+  // =========================================================================
   function addSectionHeader(title) {
-    checkBreak(42);
+    // Banner height is 22pt (y .. y+22). Text below needs baseline at y + 36
+    // so ascenders (~8pt) sit cleanly 6pt BELOW the banner's bottom border.
+    checkBreak(52);
     doc.setFillColor(241, 245, 249);
     doc.roundedRect(marginX, y, contentWidth, 22, 3, 3, 'F');
 
@@ -96,127 +125,155 @@ export function buildResumePdf(db) {
     doc.roundedRect(marginX, y, 4, 22, 2, 2, 'F');
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
+    doc.setFontSize(10.5);
     doc.setTextColor(15, 23, 42);
-    doc.text(String(title || '').toUpperCase(), marginX + 12, y + 15);
-    y += 27;
+    doc.text(safePdfText(title).toUpperCase(), marginX + 12, y + 14.5);
+
+    y += 37; // 22pt box + 15pt clear whitespace before next text baseline
   }
 
   function addBullet(bulletText, indent = 14) {
     if (!bulletText) return;
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9.2);
+    doc.setFontSize(8.8);
     doc.setTextColor(51, 65, 85);
-    const lines = doc.splitTextToSize(String(bulletText), contentWidth - indent - 6);
-    checkBreak(lines.length * 11.6 + 2.5);
+    const lines = doc.splitTextToSize(safePdfText(bulletText), contentWidth - indent - 6);
+    const lineH = 11.2;
+    checkBreak(lines.length * lineH + 3);
 
     doc.setFillColor(37, 99, 235);
-    doc.circle(marginX + indent - 6, y - 3, 1.8, 'F');
+    doc.circle(marginX + indent - 6, y - 2.8, 1.7, 'F');
 
     doc.text(lines, marginX + indent, y);
-    y += lines.length * 11.6 + 2.5;
+    y += lines.length * lineH + 2.5;
   }
 
-  function addCompanyHeader(companyName, durationText, roleText, clientText) {
-    checkBreak(54);
+  function addCompanyHeader(companyName, durationText, roleText, clientText, showDivider = false) {
+    checkBreak(58);
+    if (showDivider) {
+      doc.setDrawColor(226, 232, 240);
+      doc.setLineWidth(0.6);
+      doc.line(marginX, y - 6, marginX + contentWidth, y - 6);
+      y += 4;
+    }
+
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
+    doc.setFontSize(10.5);
     doc.setTextColor(15, 23, 42);
-    doc.text(companyName || '', marginX, y);
+    doc.text(safePdfText(companyName), marginX, y);
 
     if (durationText) {
-      const pillW = doc.getTextWidth(durationText) + 16;
+      const dur = safePdfText(durationText);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.4);
+      const pillW = doc.getTextWidth(dur) + 16;
       const pillX = marginX + contentWidth - pillW;
       doc.setFillColor(239, 246, 255);
       doc.setDrawColor(191, 219, 254);
       doc.setLineWidth(0.6);
-      doc.roundedRect(pillX, y - 11, pillW, 16, 3, 3, 'FD');
+      doc.roundedRect(pillX, y - 10.5, pillW, 15, 3, 3, 'FD');
 
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.8);
       doc.setTextColor(29, 78, 216);
-      doc.text(durationText, pillX + pillW / 2, y, { align: 'center' });
+      doc.text(dur, pillX + pillW / 2, y - 0.3, { align: 'center' });
     }
-    y += 15;
+    y += 14;
 
     if (roleText) {
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(9.8);
+      doc.setFontSize(9.2);
       doc.setTextColor(37, 99, 235);
-      doc.text(roleText, marginX, y);
-      y += 13;
+      doc.text(safePdfText(roleText), marginX, y);
+      y += 12;
     }
 
     if (clientText) {
       doc.setFont('helvetica', 'italic');
-      doc.setFontSize(9.0);
+      doc.setFontSize(8.6);
       doc.setTextColor(100, 116, 139);
-      doc.text(clientText, marginX, y);
-      y += 13;
+      doc.text(safePdfText(clientText), marginX, y);
+      y += 14; // Clean gap below italic client line
+    } else {
+      y += 4;
     }
   }
 
   function addProjectHeader(projTitle, projDates, projTech) {
-    checkBreak(44);
+    checkBreak(48);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10.2);
+    doc.setFontSize(9.6);
     doc.setTextColor(15, 23, 42);
-    doc.text(projTitle || '', marginX + 6, y);
+    doc.text(safePdfText(projTitle), marginX + 6, y);
 
     if (projDates) {
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8.8);
+      doc.setFontSize(8.4);
       doc.setTextColor(71, 85, 105);
-      doc.text(projDates, marginX + contentWidth, y, { align: 'right' });
+      doc.text(safePdfText(projDates), marginX + contentWidth, y, { align: 'right' });
     }
-    y += 14;
+    y += 13;
 
     if (projTech) {
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.5);
-      const techLines = doc.splitTextToSize('TECH: ' + projTech, contentWidth - 18);
-      const boxHeight = techLines.length * 12 + 6;
+      doc.setFontSize(8.1);
+      const techLines = doc.splitTextToSize(safePdfText('TECH: ' + projTech), contentWidth - 20);
+      const techLineH = 10.5;
+      const boxHeight = techLines.length * techLineH + 6;
+      const boxTop = y - 9.5;
+      const boxBottom = boxTop + boxHeight;
+
       doc.setFillColor(248, 250, 252);
       doc.setDrawColor(226, 232, 240);
       doc.setLineWidth(0.5);
-      doc.roundedRect(marginX + 6, y - 9, contentWidth - 6, boxHeight, 2, 2, 'FD');
+      doc.roundedRect(marginX + 6, boxTop, contentWidth - 6, boxHeight, 2, 2, 'FD');
 
       doc.setTextColor(30, 64, 175);
-      doc.text(techLines, marginX + 10, y);
-      y += boxHeight + 5;
+      doc.text(techLines, marginX + 11, y);
+
+      // Start next text baseline cleanly 12pt below boxBottom so bullet markers never touch box
+      y = boxBottom + 12;
+    } else {
+      y += 3;
     }
   }
 
-  // --- SECTION: PROFESSIONAL SUMMARY ---
+  // =========================================================================
+  // 1. PROFESSIONAL SUMMARY
+  // =========================================================================
   addSectionHeader('Professional Summary');
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.5);
+  doc.setFontSize(9.1);
   doc.setTextColor(51, 65, 85);
-  const sumText = about.pdfSummary || (Array.isArray(about.paragraphs) ? about.paragraphs.join(' ') : '');
+  const sumText = safePdfText(
+    about.pdfSummary || (Array.isArray(about.paragraphs) ? about.paragraphs.join(' ') : '')
+  );
   const sumLines = doc.splitTextToSize(sumText, contentWidth);
-  checkBreak(sumLines.length * 13 + 6);
+  checkBreak(sumLines.length * 12 + 8);
   doc.text(sumLines, marginX, y);
-  y += sumLines.length * 13 + 8;
+  y += sumLines.length * 12 + 10;
 
-  // --- SECTION: TECHNICAL EXPERTISE ---
+  // =========================================================================
+  // 2. TECHNICAL EXPERTISE & CORE COMPETENCIES
+  // =========================================================================
   addSectionHeader('Technical Expertise & Core Competencies');
   const skillsData = Array.isArray(skills.pdfSkills) ? skills.pdfSkills : [];
   skillsData.forEach((sk) => {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.5);
+    doc.setFontSize(9.0);
     doc.setTextColor(15, 23, 42);
-    const itemLines = doc.splitTextToSize(sk.list || '', contentWidth - 140);
-    checkBreak(itemLines.length * 13.5 + 3);
-    doc.text(sk.category || '', marginX + 4, y);
+    const itemLines = doc.splitTextToSize(safePdfText(sk.list || ''), contentWidth - 138);
+    checkBreak(itemLines.length * 12.2 + 4);
+    doc.text(safePdfText(sk.category || ''), marginX + 4, y);
 
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(51, 65, 85);
-    doc.text(itemLines, marginX + 140, y);
-    y += Math.max(itemLines.length * 13.5, 15) + 3;
+    doc.text(itemLines, marginX + 138, y);
+    y += Math.max(itemLines.length * 12.2, 14) + 3;
   });
-  y += 6;
+  y += 8;
 
-  // --- SECTION: WORK EXPERIENCE & PROJECTS ---
+  // =========================================================================
+  // 3. WORK EXPERIENCE & FLAGSHIP PROJECTS
+  // =========================================================================
   addSectionHeader('Work Experience & Flagship Projects');
 
   const assignedProjIds = new Set();
@@ -226,11 +283,13 @@ export function buildResumePdf(db) {
       exp.pdfHeader || `${exp.company} — ${exp.role}`,
       exp.pdfDuration || exp.year,
       exp.pdfRole || exp.role,
-      exp.pdfClient || ''
+      exp.pdfClient || '',
+      expIndex > 0
     );
 
     if (Array.isArray(exp.bullets) && exp.bullets.length > 0) {
       exp.bullets.forEach((b) => addBullet(b));
+      y += 2;
     }
 
     const companyProjects = projects.filter((p) => p.companyId === exp.id);
@@ -246,53 +305,57 @@ export function buildResumePdf(db) {
       );
       const bulletsToPrint = Array.isArray(proj.bullets) ? proj.bullets : [];
       bulletsToPrint.forEach((b) => addBullet(b));
-      y += 2.5;
+      y += 4;
     });
 
     if (expIndex < experience.length - 1) {
-      y += 2;
+      y += 6;
     }
   });
 
-  // Render any additional projects whose companyId didn't match an existing experience card
+  // Unassigned projects added via Admin
   const unassigned = projects.filter((p) => !assignedProjIds.has(p.id));
   if (unassigned.length > 0) {
-    addCompanyHeader('Additional Projects & Consulting', '', 'Independent / Featured Deliveries', '');
+    addCompanyHeader('Additional Projects & Consulting', '', 'Independent / Featured Deliveries', '', true);
     unassigned.forEach((proj, idx) => {
       const techText =
         proj.pdfTech ||
         `${(proj.stack || []).join(', ')}${proj.team ? ` · ${proj.team}` : ''}`;
       addProjectHeader(proj.pdfTitle || `Project ${idx + 1}: ${proj.title}`, proj.period, techText);
       (proj.bullets || []).forEach((b) => addBullet(b));
-      y += 5;
+      y += 4;
     });
   }
-  y += 6;
+  y += 8;
 
-  // --- SECTION: ACADEMIC CREDENTIALS ---
+  // =========================================================================
+  // 4. ACADEMIC CREDENTIALS
+  // =========================================================================
   addSectionHeader('Academic Credentials');
   education.forEach((edu, idx) => {
-    checkBreak(42);
+    checkBreak(38);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
+    doc.setFontSize(10.2);
     doc.setTextColor(15, 23, 42);
-    doc.text(edu.degree || '', marginX, y);
+    doc.text(safePdfText(edu.degree || ''), marginX + 2, y);
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9.8);
+    doc.setFontSize(9.2);
     doc.setTextColor(29, 78, 216);
-    const metaRight = `Year: ${edu.year || ''}${edu.score ? ` · ${edu.score}` : ''}`;
+    const metaRight = safePdfText(`Year: ${edu.year || ''}${edu.score ? ` · ${edu.score}` : ''}`);
     doc.text(metaRight, marginX + contentWidth, y, { align: 'right' });
-    y += 15;
+    y += 14;
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9.5);
+    doc.setFontSize(9.0);
     doc.setTextColor(71, 85, 105);
-    doc.text(edu.institution || '', marginX, y);
-    y += idx < education.length - 1 ? 20 : 10;
+    doc.text(safePdfText(edu.institution || ''), marginX + 2, y);
+    y += idx < education.length - 1 ? 18 : 10;
   });
 
-  // Headers & Footers on all pages
+  // =========================================================================
+  // RUNNING HEADERS (PAGE 2+) & FOOTERS (ALL PAGES)
+  // =========================================================================
   const totalPages = doc.internal.getNumberOfPages();
   for (let i = 1; i <= totalPages; i++) {
     doc.setPage(i);
@@ -307,17 +370,22 @@ export function buildResumePdf(db) {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.5);
       doc.setTextColor(255, 255, 255);
-      doc.text((profile.fullName || 'MANOJ KUMAR SHARMA').toUpperCase(), marginX, 18);
+      doc.text(safePdfText(profile.fullName || 'MANOJ KUMAR SHARMA').toUpperCase(), marginX, 18);
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9.0);
       doc.setTextColor(56, 189, 248);
-      doc.text(profile.title || 'Sr. Software Engineer & Cloud Architect', 175, 18);
+      doc.text(safePdfText(profile.title || 'Sr. Software Engineer & Cloud Architect'), 175, 18);
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8.5);
       doc.setTextColor(203, 213, 225);
-      doc.text(`${profile.email || ''}  |  ${profile.phone || ''}`, marginX + contentWidth, 18, { align: 'right' });
+      doc.text(
+        safePdfText(`${profile.email || ''}  |  ${profile.phone || ''}`),
+        marginX + contentWidth,
+        18,
+        { align: 'right' }
+      );
     }
 
     doc.setDrawColor(226, 232, 240);
@@ -328,7 +396,7 @@ export function buildResumePdf(db) {
     doc.setFontSize(8.5);
     doc.setTextColor(148, 163, 184);
     doc.text(
-      pdfSettings.footerText || `${profile.fullName} · ${profile.title} · Official CV`,
+      safePdfText(pdfSettings.footerText || `${profile.fullName} · ${profile.title} · Official CV`),
       marginX,
       pageHeight - 12
     );
