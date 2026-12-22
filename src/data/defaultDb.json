@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 2,
+  "publishedAt": "2026-12-22T07:12:12.000Z",
+  "updatedAt": "2026-12-22T07:12:12.000Z",
+  "auth": {
+    "username": "admin",
+    "displayName": "Manoj Kumar Sharma",
+    "email": "it13manoj@gmail.com",
+    "passwordHash": "0c7adf9eedc24f5a38bb57e3e503342d589383111d1500518c316289d762b2cd",
+    "salt": "mk-portfolio-2026",
+    "lastPasswordChange": "2026-12-22T07:12:12.000Z"
+  },
+  "profile": {
+    "brandMark": "MK",
+    "fullName": "Manoj Kumar Sharma",
+    "title": "Sr. Software Engineer & Cloud Architect",
+    "availabilityBadge": "Available for Sr. Engineering & Architect Roles",
+    "experienceYears": "9.6+",
+    "heroSubtitle": "Distinguished engineer with 9.6+ years building production-grade, distributed architectures. Specialized in Java 17, Spring Boot, Microservices, React.js, Node.js, and AWS Cloud across healthcare, enterprise integrations, and government SaaS ecosystems.",
+    "phone": "+91 93403 34221",
+    "phoneRaw": "+919340334221",
+    "email": "it13manoj@gmail.com",
+    "shortLocation": "Buxar, Bihar, India",
+    "fullLocation": "Sohani Patti, Buxar, Bihar – 802101, India",
+    "currentEngagement": "SMB Systems Pvt. Ltd. · BPSC Client Site",
+    "avatarImage": "",
+    "coreStackSummary": "Java 17 · Spring Boot Microservices · AWS Cloud · React.js · Node.js · Docker · MySQL",
+    "resumeFileName": "Manoj_Kumar_Sharma_Sr_Software_Engineer_Resume.pdf",
+    "heroStats": [
+      { "id": "stat-1", "target": 9.6, "decimal": 1, "suffix": "+", "label": "Years IT Experience" },
+      { "id": "stat-2", "target": 10, "decimal": 0, "suffix": "+", "label": "Enterprise Deliveries" },
+      { "id": "stat-3", "target": 7, "decimal": 0, "suffix": "y", "label": "Java & Spring Boot" },
+      { "id": "stat-4", "target": 4, "decimal": 0, "suffix": "y", "label": "React / Node / AWS" }
+    ],
+    "orbitTags": [
+      { "id": "orb-1", "icon": "fab fa-java", "label": "Java 17" },
+      { "id": "orb-2", "icon": "fas fa-leaf", "label": "Spring Boot" },
+      { "id": "orb-3", "icon": "fab fa-aws", "label": "AWS Cloud" },
+      { "id": "orb-4", "icon": "fab fa-react", "label": "React.js" },
+      { "id": "orb-5", "icon": "fab fa-docker", "label": "Docker" }
+    ]
+  },
+  "about": {
+    "paragraphs": [
+      "Trained and results-oriented professional with over 9.6 years of hands-on software engineering experience in the IT industry. Specialized in designing high-throughput distributed microservices in Java & Spring Boot, complemented by modern responsive frontends in React.js and Vue.js.",
+      "Over my career at SMB Systems Pvt. Ltd., Grazitti Interactive, iMark Infotech, Protolabz, and Tech Global Solution, I have designed OAuth 2.0 token-based pipelines, integrated third-party platforms (Khoros, Salesforce, Stripe, PayPal, Jira), and architected mission-critical public service portals for the Bihar Public Service Commission (BPSC)."
+    ],
+    "highlights": [
+      { "id": "hl-1", "icon": "fas fa-server", "text": "Resilient Distributed Microservices" },
+      { "id": "hl-2", "icon": "fas fa-cloud", "text": "Cloud Native Architecture (AWS)" },
+      { "id": "hl-3", "icon": "fas fa-shield-halved", "text": "OAuth 2.0 & Spring Security" },
+      { "id": "hl-4", "icon": "fas fa-users-gear", "text": "Squad Leadership & Mentorship" }
+    ],
+    "pdfSummary": "Trained, results-driven engineering professional with 9.6+ years of specialized experience in software architecture, distributed systems, and enterprise application engineering. Proven track record architecting resilient microservices using Java 17, Spring Boot, and AWS, paired with dynamic reactive frontends in React.js and Vue.js. Expert in designing secure OAuth 2.0 authentication handshakes, multi-tenant databases, bidirectional synchronization connectors, and government SaaS portals (BPSC client site). Recognized for technical squad leadership, code quality, and delivering scalable enterprise platforms across healthcare, CRM, and cloud services."
+  },
+  "skills": {
+    "cards": [
+      {
+        "id": "sk-1",
+        "icon": "fab fa-java",
+        "years": "7+ yrs",
+        "title": "Java & Spring Boot",
+        "description": "Microservices, REST APIs, Hibernate ORM, Spring Security, JPA, Multi-threading, and Event-Driven Architecture."
+      },
+      {
+        "id": "sk-2",
+        "icon": "fab fa-react",
+        "years": "4+ yrs",
+        "title": "React.js & Frontend",
+        "description": "React Hooks, Redux, State Management, Next.js, Component Design Systems, Vue.js, and Modern JS."
+      },
+      {
+        "id": "sk-3",
+        "icon": "fab fa-node-js",
+        "years": "4+ yrs",
+        "title": "Node.js & Backend",
+        "description": "Express.js, RESTful microservices, asynchronous I/O, middleware security, and third-party integrations."
+      },
+      {
+        "id": "sk-4",
+        "icon": "fab fa-aws",
+        "years": "3+ yrs",
+        "title": "AWS & Cloud DevOps",
+        "description": "EC2, Lambda, S3, RDS, ECS, CloudWatch, CI/CD automation, Docker containerization, and Git workflows."
+      }
+    ],
+    "gauges": [
+      { "id": "g-1", "label": "Java, Spring Boot & Microservices", "percentage": 95 },
+      { "id": "g-2", "label": "Distributed RESTful APIs & Security", "percentage": 92 },
+      { "id": "g-3", "label": "Cloud Architecture (AWS EC2, S3, RDS)", "percentage": 88 },
+      { "id": "g-4", "label": "Frontend Interfaces (React.js & Vue.js)", "percentage": 86 }
+    ],
+    "techCloud": [
+      { "id": "t-1", "icon": "fab fa-java", "label": "Java 8/11/17" },
+      { "id": "t-2", "icon": "", "label": "Spring Boot" },
+      { "id": "t-3", "icon": "", "label": "Hibernate ORM" },
+      { "id": "t-4", "icon": "", "label": "Spring Security" },
+      { "id": "t-5", "icon": "fas fa-database", "label": "MySQL" },
+      { "id": "t-6", "icon": "fab fa-node-js", "label": "Node.js" },
+      { "id": "t-7", "icon": "fab fa-js", "label": "JavaScript ES6+" },
+      { "id": "t-8", "icon": "fab fa-react", "label": "React.js" },
+      { "id": "t-9", "icon": "fab fa-vuejs", "label": "Vue.js" },
+      { "id": "t-10", "icon": "fab fa-laravel", "label": "Laravel" },
+      { "id": "t-11", "icon": "fab fa-php", "label": "PHP / CodeIgniter" },
+      { "id": "t-12", "icon": "fab fa-aws", "label": "AWS Cloud" },
+      { "id": "t-13", "icon": "", "label": "RESTful APIs" },
+      { "id": "t-14", "icon": "", "label": "OAuth 2.0" },
+      { "id": "t-15", "icon": "fab fa-git-alt", "label": "Git & GitHub" },
+      { "id": "t-16", "icon": "fab fa-docker", "label": "Docker" },
+      { "id": "t-17", "icon": "fab fa-stripe", "label": "Stripe / PayPal" },
+      { "id": "t-18", "icon": "fab fa-salesforce", "label": "Salesforce API" }
+    ],
+    "pdfSkills": [
+      { "id": "ps-1", "category": "Languages & Core:", "list": "Java 8 / 11 / 17, JavaScript (ES6+), TypeScript, PHP, SQL, HTML5, CSS3" },
+      { "id": "ps-2", "category": "Frameworks & Backend:", "list": "Spring Boot, Spring Security, Hibernate ORM, Microservices, Node.js, Express, JPA" },
+      { "id": "ps-3", "category": "Frontend & UI:", "list": "React.js, Vue.js, Next.js, Redux, Component Design Systems, Thymeleaf" },
+      { "id": "ps-4", "category": "Cloud & DevOps:", "list": "AWS (EC2, S3, RDS, Lambda, ECS, CloudWatch), Docker, Git, GitHub, CI/CD" },
+      { "id": "ps-5", "category": "Databases & APIs:", "list": "MySQL, RESTful APIs, OAuth 2.0, Stripe, PayPal, Jira API, Khoros & Salesforce APIs" }
+    ]
+  },
+  "terminal": {
+    "java": {
+      "label": "ManojSharma.java",
+      "icon": "fab fa-java",
+      "code": "public class ManojSharma implements CloudArchitect {\n    String role        = \"Sr. Software Engineer\";\n    double experience  = 9.6; // Years IT\n    String clientSite  = \"SMB Systems Pvt. Ltd. · BPSC Client\";\n    String[] stack     = {\"Java 17\", \"Spring Boot\", \"AWS\", \"React\"};\n    boolean available  = true;\n\n    public SystemArchitecture deliver() {\n        return new Microservices()\n            .scale(Enterprise.RESILIENT)\n            .secure(OAuth2.TOKEN_BASED);\n    }\n}"
+    },
+    "yml": {
+      "label": "Architecture.yml",
+      "icon": "fas fa-cubes",
+      "code": "version: \"3.9\"\nservices:\n  spring-boot-core:\n    image: manoj/knowbler-api:17.4\n    replicas: 4\n    environment:\n      - SPRING_PROFILES_ACTIVE=production\n      - DB_URL=jdbc:mysql://aurora-cluster.aws:3306/enterprise\n      - HIKARI_MAX_POOL_SIZE=30\n    healthcheck:\n      test: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/actuator/health\"]\n    deploy:\n      resources:\n        limits: { cpus: '2.0', memory: 4096M }"
+    },
+    "json": {
+      "label": "Metrics.json",
+      "icon": "fas fa-chart-line",
+      "code": "{\n  \"engineer\": \"Manoj Kumar Sharma\",\n  \"designation\": \"Sr. Software Engineer & Cloud Architect\",\n  \"totalExperienceYears\": 9.6,\n  \"flagshipDeliveries\": 9,\n  \"stack\": [\"Java 17\", \"Spring Boot\", \"Microservices\", \"React.js\", \"AWS\"],\n  \"productionUptime\": \"99.99%\",\n  \"securityCompliance\": [\"OAuth 2.0\", \"Spring Security\", \"JWT\", \"RBAC\"],\n  \"databasePerformance\": \"Sub-15ms Latency with HikariCP & MySQL Aurora\"\n}"
+    }
+  },
+  "architecture": {
+    "statusText": "Enterprise Pipeline Active · 99.99% Availability",
+    "hintText": "Click nodes below to inspect topology",
+    "nodes": [
+      {
+        "id": "arch-0",
+        "badge": "Tier 1 · Clients",
+        "icon": "fas fa-laptop-code",
+        "title": "Client Ecosystem",
+        "subtitle": "Chrome Ext (Knowbler) & SPAs",
+        "metric": "50k+ Active Users",
+        "metricIcon": "fas fa-users",
+        "tier": "TIER 1 · CLIENT ECOSYSTEM",
+        "inspectorTitle": "Chrome Extension (Knowbler) & Web Ecosystem",
+        "specs": [
+          "Protocols: HTTPS / WSS, RESTful JSON Payloads",
+          "Frontend Stack: React.js, Vue.js, Redux Toolkit, Webpack",
+          "Resilience: IndexedDB offline query queuing, automatic exponential backoff"
+        ],
+        "filename": "KnowblerClient.ts",
+        "code": "// Knowbler Chrome Extension Context Bridge\nclass KnowblerBridge {\n  async dispatchKnowledgeQuery(query: string, token: string) {\n    const res = await fetch('https://api.knowbler.io/v1/articles/search', {\n      headers: { 'Authorization': `Bearer ${token}` }\n    });\n    return res.json();\n  }\n}"
+      },
+      {
+        "id": "arch-1",
+        "badge": "Tier 2 · Edge",
+        "icon": "fas fa-shield-halved",
+        "title": "Gateway & Proxy",
+        "subtitle": "NGINX & Spring Cloud Gateway",
+        "metric": "10k Req/sec",
+        "metricIcon": "fas fa-bolt",
+        "tier": "TIER 2 · EDGE & GATEWAY",
+        "inspectorTitle": "Spring Cloud Gateway & NGINX Reverse Proxy",
+        "specs": [
+          "Throughput: 10,000+ Req/sec with non-blocking Netty engine",
+          "Edge Security: Zero-Trust SSL termination, dynamic IP rate limiting",
+          "Routing: Dynamic path re-writing and cross-origin header sanitization"
+        ],
+        "filename": "GatewayConfig.java",
+        "code": "@Configuration\npublic class ApiGatewayConfig {\n    @Bean\n    public RouteLocator customRoutes(RouteLocatorBuilder builder) {\n        return builder.routes()\n            .route(\"knowbler_articles\", r -> r.path(\"/api/v1/articles/**\")\n                .filters(f -> f.circuitBreaker(c -> c.setName(\"articlesBreaker\")))\n                .uri(\"lb://ARTICLES-SERVICE\"))\n            .build();\n    }\n}"
+      },
+      {
+        "id": "arch-2",
+        "badge": "Tier 3 · Security",
+        "icon": "fas fa-key",
+        "title": "OAuth 2.0 & IAM",
+        "subtitle": "Spring Security & Token Rotation",
+        "metric": "Zero-Trust TLS",
+        "metricIcon": "fas fa-lock",
+        "tier": "TIER 3 · IDENTITY & ACCESS",
+        "inspectorTitle": "Spring Security, OAuth 2.0 & Token Handshake",
+        "specs": [
+          "Auth Standards: OAuth 2.0 PKCE handshake, OpenID Connect, JWT",
+          "Integration: Khoros Community SSO & Salesforce Connected App",
+          "Token Rotation: Automated asymmetric RSA-256 JWT refresh rotation"
+        ],
+        "filename": "SecurityConfig.java",
+        "code": "@EnableWebSecurity\npublic class OAuth2SecurityConfig {\n    @Bean\n    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {\n        return http.authorizeHttpRequests(auth -> auth\n            .requestMatchers(\"/api/public/**\").permitAll()\n            .requestMatchers(\"/api/v1/admin/**\").hasRole(\"ADMIN\")\n            .anyRequest().authenticated())\n            .oauth2ResourceServer(OAuth2ResourceServerConfigurer::jwt)\n            .build();\n    }\n}"
+      },
+      {
+        "id": "arch-3",
+        "badge": "Tier 4 · Core",
+        "icon": "fas fa-cubes",
+        "title": "Microservices Cluster",
+        "subtitle": "Spring Boot REST & Sync Engines",
+        "metric": "Multi-Tenant",
+        "metricIcon": "fas fa-layer-group",
+        "tier": "TIER 4 · MICROSERVICES CLUSTER",
+        "inspectorTitle": "Distributed Spring Boot Microservices Cluster",
+        "specs": [
+          "Core Services: Articles Engine, Task Workflow Manager, Data Migration",
+          "Concurrency: Java 17 Virtual Threads & Async CompletableFutures",
+          "Persistence: Spring Data JPA & Hibernate Level-2 query caching"
+        ],
+        "filename": "ArticleService.java",
+        "code": "@Service\n@Transactional(readOnly = true)\npublic class ArticleSyncService {\n    @Autowired private ArticleRepository repo;\n\n    @Transactional\n    public SyncResult syncKhorosToSalesforce(SyncBatch batch) {\n        // High-throughput idempotency and conflict resolution\n        return batch.stream()\n            .map(repo::upsertExternalRecord)\n            .collect(SyncResult.collector());\n    }\n}"
+      },
+      {
+        "id": "arch-4",
+        "badge": "Tier 5 · Cloud/Data",
+        "icon": "fas fa-cloud",
+        "title": "AWS & MySQL Aurora",
+        "subtitle": "EC2/ECS, S3 & RDS Multi-AZ",
+        "metric": "<15ms Latency",
+        "metricIcon": "fas fa-database",
+        "tier": "TIER 5 · CLOUD & DATA LAYER",
+        "inspectorTitle": "AWS Infrastructure & Multi-AZ MySQL Aurora",
+        "specs": [
+          "Compute: Dockerized containers deployed on AWS EC2 & ECS",
+          "Database: AWS RDS MySQL Aurora Multi-AZ with sub-15ms HikariCP",
+          "Observability: AWS CloudWatch metrics, centralized logging and alarms"
+        ],
+        "filename": "HikariDataSourceConfig.java",
+        "code": "@Configuration\npublic class AuroraDatabaseConfig {\n    @Bean\n    public DataSource dataSource() {\n        HikariConfig cfg = new HikariConfig();\n        cfg.setJdbcUrl(\"jdbc:mysql://aurora-cluster.aws:3306/enterprise\");\n        cfg.setMaximumPoolSize(30);\n        cfg.setMinimumIdle(10);\n        cfg.addDataSourceProperty(\"cachePrepStmts\", \"true\");\n        return new HikariDataSource(cfg);\n    }\n}"
+      }
+    ]
+  },
+  "experience": [
+    {
+      "id": "smb",
+      "year": "2026 – Present",
+      "company": "SMB Systems Pvt. Ltd.",
+      "role": "Sr. Software Engineer — BPSC client site · Cloud & Enterprise Distributed Systems",
+      "tag": "Current",
+      "current": true,
+      "pdfHeader": "SMB Systems Pvt. Ltd. — Sr. Software Engineer",
+      "pdfDuration": "2026 – Present",
+      "pdfRole": "Senior Software Engineer & Lead Architect",
+      "pdfClient": "Client Site: Bihar Public Service Commission (BPSC) · Cloud & Enterprise Systems",
+      "bullets": [
+        "Architecting mission-critical public service portals, cloud infrastructure, and enterprise database migrations.",
+        "Designing high-concurrency Spring Boot microservices handling multi-million citizen records with zero downtime.",
+        "Implementing automated CI/CD deployment pipelines on AWS cloud with rigorous security compliance."
+      ]
+    },
+    {
+      "id": "grazitti",
+      "year": "Mar 2021 – 2026",
+      "company": "Grazitti Interactive",
+      "role": "Sr. Software Engineer — Java, Spring Boot, AWS, React.js, OAuth 2.0, Khoros & Salesforce",
+      "tag": "5 yrs",
+      "current": false,
+      "pdfHeader": "Grazitti Interactive — Sr. Software Engineer",
+      "pdfDuration": "Mar 2021 – 2026 (5 Years)",
+      "pdfRole": "Senior Software Engineer · Module & Team Lead",
+      "pdfClient": "Panchkula, India · Enterprise Cloud & Integrations Practice",
+      "bullets": []
+    },
+    {
+      "id": "imark",
+      "year": "Oct 2019 – Mar 2021",
+      "company": "iMark Infotech Pvt. Ltd.",
+      "role": "Sr. Software Engineer — Vue.js, Spring Boot, Node.js, Stripe, PayPal Integrations",
+      "tag": "1.5 yrs",
+      "current": false,
+      "pdfHeader": "iMark Infotech Pvt. Ltd. — Sr. Software Engineer",
+      "pdfDuration": "Oct 2019 – Mar 2021 (1.5 Years)",
+      "pdfRole": "Senior Software Engineer",
+      "pdfClient": "Chandigarh, India · Full-Stack Web & SaaS Products",
+      "bullets": []
+    },
+    {
+      "id": "protolabz",
+      "year": "May 2018 – Oct 2019",
+      "company": "Protolabz eService",
+      "role": "Software Engineer — React.js, Node.js, AWS Cloud, Healthcare Management Systems",
+      "tag": "1.5 yrs",
+      "current": false,
+      "pdfHeader": "Protolabz eService — Software Engineer",
+      "pdfDuration": "May 2018 – Oct 2019 (1.5 Years)",
+      "pdfRole": "Software Engineer · Healthcare Systems",
+      "pdfClient": "Mohali, India · Enterprise Healthcare Solutions",
+      "bullets": []
+    },
+    {
+      "id": "techglobal",
+      "year": "Jan 2017 – May 2018",
+      "company": "Tech Global Solution",
+      "role": "Software Engineer — CodeIgniter, PHP, MySQL, Biometric Attendance Integration",
+      "tag": "1.5 yrs",
+      "current": false,
+      "pdfHeader": "Tech Global Solution — Software Engineer",
+      "pdfDuration": "Jan 2017 – May 2018 (1.5 Years)",
+      "pdfRole": "Software Engineer",
+      "pdfClient": "Noida, India · Healthcare ERP & Enterprise Logic",
+      "bullets": []
+    }
+  ],
+  "projects": [
+    {
+      "id": "proj-1",
+      "num": "01",
+      "companyId": "grazitti",
+      "title": "Knowbler",
+      "pdfTitle": "Project 1: Knowbler (Chrome Extension & Community Suite)",
+      "role": "Sr. Software Engineer",
+      "team": "Team: 4",
+      "period": "Jul 2023 – Present",
+      "categories": ["java", "aws", "frontend", "enterprise"],
+      "description": "High-impact Chrome extension enabling real-time article creation for Khoros and Salesforce communities with user-specific board views.",
+      "bullets": [
+        "Designed OAuth 2.0 authentication handshake and secure token rotation for Khoros and Salesforce communities.",
+        "Engineered high-throughput Articles, Roles, and Boards microservice APIs using Spring Boot and Hibernate.",
+        "Implemented dynamic configuration endpoints for Chrome Extension connection and user session mapping.",
+        "Conducted team sprint planning, code reviews, and AWS deployment automation."
+      ],
+      "stack": ["Java", "Spring Boot", "Hibernate", "Spring Security", "AWS", "React.js", "OAuth 2.0"],
+      "pdfTech": "Java 17, Spring Boot, Hibernate, Spring Security, AWS, SQL, React.js · Team: 4",
+      "image": ""
+    },
+    {
+      "id": "proj-2",
+      "num": "02",
+      "companyId": "grazitti",
+      "title": "Task Tool Manager",
+      "pdfTitle": "Project 2: Task Tool Manager (Internal Enterprise System)",
+      "role": "Sr. Software Engineer",
+      "team": "Team: 4",
+      "period": "Aug 2022 – May 2023",
+      "categories": ["java", "aws", "enterprise"],
+      "description": "Grazitti internal enterprise portal to orchestrate task assignment, role-based governance, and real-time Jira synchronization.",
+      "bullets": [
+        "Created comprehensive project workflows, task assignment engine, commenting, and audit logging.",
+        "Designed fine-grained role-based access control (RBAC) panel for administrators and team leads.",
+        "Engineered bidirectional synchronization between Jira REST APIs and internal database.",
+        "Supervised code quality and managed Sprint delivery cycles."
+      ],
+      "stack": ["Java", "Spring Boot", "Hibernate", "Spring Security", "AWS", "Thymeleaf", "Jira API"],
+      "pdfTech": "Java, Spring Boot, Hibernate, Spring Security, AWS, Thymeleaf · Team: 4",
+      "image": ""
+    },
+    {
+      "id": "proj-3",
+      "num": "03",
+      "companyId": "grazitti",
+      "title": "Nintex Template Gallery",
+      "pdfTitle": "Project 3: Nintex Template Gallery",
+      "role": "Sr. Software Engineer",
+      "team": "Team: 3",
+      "period": "Jan 2022 – Jul 2022",
+      "categories": ["enterprise", "frontend"],
+      "description": "Template showcase gallery and administrative REST backend built on Node.js for template curation and analytics.",
+      "bullets": [
+        "Configured Node.js / Express microservice infrastructure with robust input validation.",
+        "Implemented administrative RESTful CRUD APIs for template categorization and versioning.",
+        "Optimized MySQL query execution times for rapid searching across large template catalogs."
+      ],
+      "stack": ["Node.js", "Express", "MySQL", "Git", "REST API"],
+      "pdfTech": "Node.js, Express, MySQL, Git · Team: 3",
+      "image": ""
+    },
+    {
+      "id": "proj-4",
+      "num": "04",
+      "companyId": "grazitti",
+      "title": "Connector (Khoros ↔ Salesforce)",
+      "pdfTitle": "Project 4: Connector (Khoros <-> Salesforce)",
+      "role": "Sr. Software Engineer",
+      "team": "Team: 3",
+      "period": "Apr 2021 – Nov 2021",
+      "categories": ["java", "frontend", "enterprise"],
+      "description": "Enterprise data migration engine synchronizing millions of records bi-directionally between Khoros and Salesforce platforms.",
+      "bullets": [
+        "Architected token and refresh-token lifecycle management for high-availability OAuth APIs.",
+        "Built an intuitive React.js administrative dashboard showing real-time migration throughput and status logs.",
+        "Designed normalized database schema and batch processors to prevent data loss and resolve synchronization conflicts."
+      ],
+      "stack": ["Spring Boot", "React.js", "MySQL", "Salesforce API", "Khoros API"],
+      "pdfTech": "MySQL, React.js, Spring Boot, Git · Team: 3",
+      "image": ""
+    },
+    {
+      "id": "proj-5",
+      "num": "05",
+      "companyId": "imark",
+      "title": "CineCave",
+      "pdfTitle": "Project 5: CineCave (Web Audio Mixing Suite)",
+      "role": "Sr. Software Engineer",
+      "team": "Individual Delivery",
+      "period": "Aug 2020 – Feb 2021",
+      "categories": ["java", "frontend"],
+      "description": "Interactive web audio suite for selecting, mixing, and applying dynamic audio effects across multiple music tracks for playback and export.",
+      "bullets": [
+        "Architected dynamic frontend user interface in Vue.js with smooth timeline controls and waveform displays.",
+        "Designed relational database schemas and Spring Boot REST endpoints to catalog audio assets.",
+        "Led complete solo delivery cycle from requirement discovery through production deployment."
+      ],
+      "stack": ["Vue.js", "Spring Boot", "MySQL", "REST API"],
+      "pdfTech": "Vue.js, Spring Boot, Web Audio API, MySQL",
+      "image": ""
+    },
+    {
+      "id": "proj-6",
+      "num": "06",
+      "companyId": "imark",
+      "title": "Nikah Online",
+      "pdfTitle": "Project 6: Nikah Online (Digital Marriage Portal)",
+      "role": "Sr. Software Engineer",
+      "team": "Individual Delivery",
+      "period": "Feb 2020 – Jul 2020",
+      "categories": ["java", "frontend"],
+      "description": "Digital marital registration platform facilitating online verification, witness attestations, and calendar event bookings.",
+      "bullets": [
+        "Designed reactive Vue.js interface with step-by-step document upload and witness validation forms.",
+        "Engineered Spring Boot REST APIs with document encryption and secure status tracking.",
+        "Delivered high-performance MySQL query optimization and end-to-end integration tests."
+      ],
+      "stack": ["Vue.js", "Spring Boot", "MySQL", "Security"],
+      "pdfTech": "Vue.js, PHP / Laravel, MySQL, REST API",
+      "image": ""
+    },
+    {
+      "id": "proj-7",
+      "num": "07",
+      "companyId": "imark",
+      "title": "Gym-Team",
+      "pdfTitle": "Project 7: Gym-Team (Trainer & Client Platform)",
+      "role": "Sr. Software Engineer",
+      "team": "Individual Delivery",
+      "period": "Oct 2019 – Feb 2020",
+      "categories": ["frontend", "enterprise"],
+      "description": "Full-featured personal training marketplace for workout plan authoring, schedule coordination, payment gateways, and real-time chat.",
+      "bullets": [
+        "Integrated payment gateways via Stripe and PayPal for seamless subscription and package checkout.",
+        "Built real-time messaging portal between trainers and clients using WebSockets and Node.js.",
+        "Implemented Super Admin portal for trainer KYC verification and automated commission payouts."
+      ],
+      "stack": ["Vue.js", "Node.js", "Stripe", "PayPal", "MySQL"],
+      "pdfTech": "Node.js, Express, Stripe, PayPal, Socket.io",
+      "image": ""
+    },
+    {
+      "id": "proj-8",
+      "num": "08",
+      "companyId": "protolabz",
+      "title": "Aggarwal Hospital ERP",
+      "pdfTitle": "Project 8: Aggarwal Hospital Management System",
+      "role": "Software Engineer",
+      "team": "Team: 2",
+      "period": "Jun 2018 – Sep 2019",
+      "categories": ["aws", "frontend", "enterprise"],
+      "description": "Hospital information management system managing patient health records, OPD, IPD, drug inventory, surgeries, and staff payroll.",
+      "bullets": [
+        "Developed core modules for patient admissions, discharge summaries, and medical billing on React.js.",
+        "Deployed Node.js REST services to AWS EC2 with MySQL RDS backend.",
+        "Collaborated directly with medical staff to ensure intuitive clinical workflows and strict data integrity."
+      ],
+      "stack": ["React.js", "Node.js", "MySQL", "AWS"],
+      "pdfTech": "React.js, Node.js, Express, MySQL, AWS EC2 / RDS",
+      "image": ""
+    },
+    {
+      "id": "proj-9",
+      "num": "09",
+      "companyId": "techglobal",
+      "title": "Metro Hospital",
+      "pdfTitle": "Project 9: Metro Hospital ERP",
+      "role": "Software Engineer",
+      "team": "Team: 15",
+      "period": "Feb 2017 – May 2018",
+      "categories": ["enterprise"],
+      "description": "Comprehensive hospital ERP system managing medical records, biometric staff attendance, patient referrals, and cashier handovers.",
+      "bullets": [
+        "Programmed IPD/OPD controllers and clinical data entry interfaces in CodeIgniter and PHP.",
+        "Engineered biometric fingerprint hardware integration for automated daily staff attendance logs.",
+        "Designed cashier handover ledger balancing daily hospital revenue and patient disbursements."
+      ],
+      "stack": ["CodeIgniter", "PHP", "MySQL", "Biometric API"],
+      "pdfTech": "CodeIgniter, PHP, MySQL, Biometric API Integration",
+      "image": ""
+    }
+  ],
+  "education": [
+    {
+      "id": "edu-1",
+      "icon": "fas fa-university",
+      "degree": "B.Tech in Information Technology",
+      "institution": "Aryabhatta Institute of Engineering & Management, Durgapur · WBUT, Kolkata",
+      "year": "2015",
+      "score": "72% Marks"
+    },
+    {
+      "id": "edu-2",
+      "icon": "fas fa-school",
+      "degree": "Senior Secondary (10+2)",
+      "institution": "M.V. College, Buxar, Bihar · BSEB Board",
+      "year": "2010",
+      "score": "54% Marks"
+    }
+  ],
+  "pdfSettings": {
+    "bannerRole": "SENIOR SOFTWARE ENGINEER & CLOUD ARCHITECT",
+    "footerText": "Manoj Kumar Sharma · Senior Software Engineer & Cloud Architect · Official CV",
+    "includeAvatar": true
+  },
+  "uiSettings": {
+    "defaultTheme": "light",
+    "defaultAccent": "blue"
+  }
+}

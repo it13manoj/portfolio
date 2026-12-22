@@ -1,0 +1,22 @@
+{
+  "name": "manoj-sharma-portfolio",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Complete React Portfolio & Frontend JSON-DB Admin CMS for Manoj Kumar Sharma",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy:dev": "node scripts/deploy-dev.mjs"
+  },
+  "dependencies": {
+    "jspdf": "^2.5.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^6.0.5"
+  }
+}
